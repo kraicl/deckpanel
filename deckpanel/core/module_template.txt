@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""{Title}: one line on what this module shows."""
+from deckpanel import Source, Tile, theme
+
+
+class {Class}Data(Source):
+    """Fetches the values. All {Class} tiles share one object of this class."""
+
+    interval = 10  # seconds between two calls of refresh()
+
+    def __init__(self, app=None):
+        super().__init__(app)
+        self.value = None
+
+    def refresh(self):
+        # Runs in the background and may take a moment. An exception is shown in the tile.
+        with open("/proc/loadavg") as f:
+            self.value = float(f.read().split()[0])
+
+    def demo(self):
+        # Example values for the preview and the pictures in the manual
+        self.value = 1.25
+
+
+class {Class}Tile(Tile):
+    type = "{name}"  # its name in config.json
+    name = "{Title}"  # title of the tile
+    description = "One line for the table in the README"
+    source = {Class}Data  # available as self.data
+    options = {"limit": 4}  # settings in config.json with their defaults
+
+    def paint(self, cr, W, H):
+        self.header(cr, W, "utilities-system-monitor")  # any icon name of the theme
+        value = self.data.value
+        if value is None:
+            self.big_value(cr, W, H, "–")
+            return
+        self.big_value(cr, W, H, f"{value:.2f}", "load",
+                       theme.RED if value > self.option("limit") else theme.FG)
+
+    def on_tap(self, fx):
+        self.redraw()  # e.g. spawn(["konsole"]) or open_url("https://…")

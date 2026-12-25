@@ -1,0 +1,33 @@
+# A tag such as v0.2.0 becomes a release, if the tests pass. The panels offer it as an update within a day.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+  release:
+    needs: tests
+    if: github.server_url == 'https://github.com'  # not on mirrors
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the version and take its notes from the changelog
+        run: |
+          version=${TAG#v}
+          grep -qxF "__version__ = \"$version\"" deckpanel/__init__.py || { echo "deckpanel/__init__.py has another version"; exit 1; }
+          awk -v v="## $version" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no section $version"; exit 1; }
+      - name: Create the release
+        run: |
+          .github/package.sh deckpanel.tar.gz
+          gh release create "$TAG" deckpanel.tar.gz --repo "$GITHUB_REPOSITORY" --verify-tag --title "DeckPanel ${TAG#v}" --notes-file notes.md

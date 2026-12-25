@@ -1,0 +1,262 @@
+{
+  "theme": "Midnight",
+  "columns": 4,
+  "refresh_seconds": 2,
+  "pages": [
+    {
+      "name": "Status",
+      "tiles": [
+        {
+          "type": "clock",
+          "w": 2
+        },
+        {
+          "type": "upower",
+          "match": "BAT1",
+          "label": "Steam Deck",
+          "icon": "computer-laptop"
+        },
+        {
+          "type": "upower",
+          "match": "mouse",
+          "label": "Mouse",
+          "icon": "input-mouse"
+        },
+        {
+          "type": "discord"
+        },
+        {
+          "type": "headset"
+        },
+        {
+          "type": "mic"
+        },
+        {
+          "type": "output"
+        },
+        {
+          "type": "media",
+          "w": 2
+        },
+        {
+          "type": "volume",
+          "w": 2
+        }
+      ]
+    },
+    {
+      "name": "System",
+      "tiles": [
+        {
+          "type": "cpu"
+        },
+        {
+          "type": "gpu"
+        },
+        {
+          "type": "ram"
+        },
+        {
+          "type": "fan"
+        },
+        {
+          "type": "net",
+          "w": 2
+        },
+        {
+          "type": "disk",
+          "path": "/home"
+        },
+        {
+          "type": "brightness",
+          "output": "eDP-1"
+        },
+        {
+          "type": "command",
+          "label": "Screenshot",
+          "icon": "camera-photo",
+          "command": "spectacle",
+          "mono": true
+        },
+        {
+          "type": "command",
+          "label": "Lock",
+          "icon": "system-lock-screen",
+          "command": "loginctl lock-session",
+          "mono": true
+        },
+        {
+          "type": "command",
+          "label": "System monitor",
+          "icon": "office-chart-line",
+          "command": "plasma-systemmonitor",
+          "running": "plasma-systemmonitor",
+          "mono": true
+        },
+        {
+          "type": "command",
+          "label": "Gaming mode",
+          "icon": "steam",
+          "command": "steamos-session-select gamescope",
+          "confirm": true,
+          "mono": true
+        }
+      ]
+    },
+    {
+      "name": "Extras",
+      "tiles": [
+        {
+          "type": "timer",
+          "minutes": 10,
+          "w": 2
+        },
+        {
+          "type": "mixer",
+          "w": 2,
+          "h": 2
+        },
+        {
+          "type": "dnd"
+        },
+        {
+          "type": "nightlight"
+        },
+        {
+          "type": "brightness",
+          "output": "external",
+          "label": "Monitor",
+          "w": 2
+        },
+        {
+          "type": "multi",
+          "label": "Game time",
+          "icon": "applications-games",
+          "actions": [
+            {
+              "dnd": true
+            },
+            {
+              "volume": 60
+            }
+          ],
+          "mono": true,
+          "w": 2
+        }
+      ]
+    },
+    {
+      "name": "Phone",
+      "tiles": [
+        {
+          "type": "phone",
+          "h": 2
+        },
+        {
+          "type": "phone_notifications",
+          "w": 3,
+          "h": 2
+        },
+        {
+          "type": "phone_clipboard",
+          "w": 2
+        },
+        {
+          "type": "phone_screenshot",
+          "w": 2
+        }
+      ]
+    },
+    {
+      "name": "Apps",
+      "tiles": [
+        {
+          "type": "command",
+          "label": "Steam",
+          "icon": "steam",
+          "command": "steam",
+          "running": "ubuntu12_32/steam"
+        },
+        {
+          "type": "command",
+          "label": "Firefox",
+          "icon": "org.mozilla.firefox",
+          "command": "flatpak run org.mozilla.firefox"
+        },
+        {
+          "type": "command",
+          "label": "Chrome",
+          "icon": "com.google.Chrome",
+          "command": "flatpak run com.google.Chrome"
+        },
+        {
+          "type": "command",
+          "label": "Discord",
+          "icon": "com.discordapp.Discord",
+          "command": "flatpak run com.discordapp.Discord"
+        },
+        {
+          "type": "command",
+          "label": "Spotify",
+          "icon": "com.spotify.Client",
+          "command": "flatpak run com.spotify.Client"
+        },
+        {
+          "type": "command",
+          "label": "OBS Studio",
+          "icon": "com.obsproject.Studio",
+          "command": "flatpak run com.obsproject.Studio"
+        },
+        {
+          "type": "command",
+          "label": "Heroic",
+          "icon": "com.heroicgameslauncher.hgl",
+          "command": "flatpak run com.heroicgameslauncher.hgl"
+        },
+        {
+          "type": "command",
+          "label": "Lutris",
+          "icon": "net.lutris.Lutris",
+          "command": "flatpak run net.lutris.Lutris"
+        },
+        {
+          "type": "command",
+          "label": "Discover",
+          "icon": "plasmadiscover",
+          "command": "plasma-discover",
+          "running": "plasma-discover"
+        },
+        {
+          "type": "command",
+          "label": "Files",
+          "icon": [
+            "org.kde.dolphin",
+            "system-file-manager"
+          ],
+          "command": "dolphin",
+          "running": "dolphin"
+        },
+        {
+          "type": "command",
+          "label": "Konsole",
+          "icon": [
+            "org.kde.konsole",
+            "utilities-terminal"
+          ],
+          "command": "konsole",
+          "running": "konsole"
+        },
+        {
+          "type": "command",
+          "label": "Settings",
+          "icon": [
+            "systemsettings",
+            "preferences-system"
+          ],
+          "command": "systemsettings",
+          "running": "systemsettings"
+        }
+      ]
+    }
+  ]
+}

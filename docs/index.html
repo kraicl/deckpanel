@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeckPanel – a touch panel on your Steam Deck</title>
+<meta name="description" content="Turns the Steam Deck's own screen into a touch panel while you play or work on an external monitor. Free and open source.">
+<meta property="og:title" content="DeckPanel">
+<meta property="og:description" content="Turns the Steam Deck's own screen into a touch panel while you play or work on an external monitor.">
+<meta property="og:image" content="https://kraicl.github.io/deckpanel/img/page0.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%232b3345'/%3E%3Cstop offset='1' stop-color='%2311151e'/%3E%3C/linearGradient%3E%3ClinearGradient id='tile' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23465069'/%3E%3Cstop offset='1' stop-color='%23343c50'/%3E%3C/linearGradient%3E%3ClinearGradient id='line' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%236d8cff' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%236d8cff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='120' height='120' rx='27' fill='url(%23bg)'/%3E%3Crect x='5' y='5' width='118' height='118' rx='26' fill='none' stroke='%23fff' stroke-opacity='.16' stroke-width='2'/%3E%3Crect x='15' y='15' width='46' height='46' rx='11' fill='url(%23tile)'/%3E%3Crect x='67' y='15' width='46' height='46' rx='11' fill='url(%23tile)'/%3E%3Crect x='15' y='67' width='98' height='46' rx='11' fill='url(%23tile)'/%3E%3Ccircle cx='38' cy='38' r='14' fill='none' stroke='%231b2130' stroke-width='7'/%3E%3Cpath d='M38 24a14 14 0 1 1-14 14' fill='none' stroke='%237f9bff' stroke-width='7' stroke-linecap='round'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M76 28h11l-7 20'/%3E%3Cpath d='M94 32.500c0-6 10.500-6 10.500 0 0 5-10.500 9-10.500 15.500h11'/%3E%3C/g%3E%3Cpath d='M15 98l16-8 14 5 17-16 15 9 17-10 19 6v18a11 11 0 0 1-11 11H26a11 11 0 0 1-11-11z' fill='url(%23line)'/%3E%3Cpath d='M22 94.500l9-4.500 14 5 17-16 15 9 17-10 12 4' fill='none' stroke='%237f9bff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#131316;--lift:#1d1d22;--line:#34343c;--ink:#f5f3f0;--dim:#b3b0b6;--hot:#1667ff;--hot2:#3ccbff;--cut:18px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans",Cantarell,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05;font-weight:900;font-stretch:condensed;text-wrap:balance}
+h1,h2{font-style:italic;letter-spacing:-.02em}
+h1{font-size:clamp(36px,5vw,60px)}h2{font-size:clamp(30px,3.6vw,44px)}h3{font-size:20px;line-height:1.2}
+p{margin:0;max-width:68ch}img{display:block;width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.band{padding:clamp(44px,6vw,88px) max(5vw,18px)}
+.in{max-width:1240px;margin:auto}
+.lift{background:var(--lift)}
+.head{display:grid;gap:12px;margin-bottom:36px}.head p{color:var(--dim)}
+nav{position:sticky;top:0;z-index:5;background:#131316f2;border-bottom:1px solid var(--line)}
+nav div{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,18px)}
+nav a{flex:none;padding:10px 16px;text-decoration:none;font-weight:700;font-size:15px;color:var(--dim)}
+nav a:hover{color:#fff}
+
+/* first screen: the Deck on a hot field */
+.hero{background:linear-gradient(115deg,#0a2bd6,var(--hot) 42%,#12b5f5);color:#fff;clip-path:polygon(0 0,100% 0,100% calc(100% - 5vw),0 100%);padding-bottom:calc(5vw + 40px);position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;inset:-20% auto -20% 58%;width:26vw;background:#fff;opacity:.09;transform:skewX(-22deg)}
+.hero::after{left:88%;width:7vw;opacity:.14}
+.hero .in{position:relative;z-index:1}.hero{padding-top:36px}.hero .head p{max-width:none}
+.hero .head{margin-bottom:24px}.hero .head p{color:#e4f0ff;font-size:18px;font-weight:500}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:40px}
+.tabs button{font:700 16px/1 "Noto Sans",Cantarell,system-ui,sans-serif;min-height:46px;padding:0 22px;border:0;background:#071334;color:#d6e6ff;cursor:pointer;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.tabs button:hover{background:#12296b}.tabs button[aria-selected=true]{background:#fff;color:#071334}
+.stage{display:grid;gap:30px}
+.deck{position:relative}
+.photo{filter:drop-shadow(0 26px 26px #04134499)}
+.screen{position:absolute;left:23.82%;top:7.96%;width:52.36%;overflow:hidden;border-radius:3px}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,#ffffff17,#ffffff08 30%,#0000 30.2%);pointer-events:none}
+.info{background:#071334;color:var(--ink);padding:24px 26px;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.info h2{font-size:28px;margin-bottom:12px}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px 32px;font-size:15.5px;line-height:1.42}
+dt{font-weight:800;color:#7fdcff}dd{margin:0;color:#dfe7f7}
+[hidden]{display:none!important}
+
+.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 40px}
+.moves div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:18px;align-items:start}
+.moves svg{width:64px;height:64px;fill:none;stroke:var(--hot2);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.moves p{color:var(--dim);font-size:16px;margin-top:6px}
+.key{display:inline-grid;place-items:center;min-width:30px;height:28px;padding:0 8px;background:#2b2d31;border-radius:6px;color:#fff;font-weight:700;font-size:15px;line-height:1}
+
+.shot{clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:44px;align-items:center}
+.split+.split{margin-top:56px}.split.flip>:first-child{order:2}.split.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+ul,ol{margin:16px 0 0;padding-left:22px;display:grid;gap:10px}li::marker{color:var(--hot2);font-weight:800}
+.split p{margin-top:12px;color:var(--dim)}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+figure{margin:0}figcaption{margin-top:10px;font-weight:800;font-size:18px}
+.note{margin-top:32px;color:var(--dim)}
+code{font:15px/1.5 Hack,"DejaVu Sans Mono",monospace;color:#a5e4ff;overflow-wrap:anywhere}
+pre{margin:16px 0 0;padding:18px 20px;background:#0b0b0d;overflow-x:auto;border-radius:6px}pre code{overflow-wrap:normal}
+details{border-bottom:1px solid var(--line)}
+summary{padding:18px 0;font-weight:800;font-size:18px;cursor:pointer}summary::marker{color:var(--hot2)}
+details>:not(summary){margin-bottom:20px;color:var(--dim)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px}
+.two h3{margin-top:28px}.two h3:first-of-type{margin-top:0}.two .r2 p{color:var(--dim);margin-top:8px}
+@media(max-width:900px){.split,.split.flip,.two{grid-template-columns:minmax(0,1fr)}.split.flip>:first-child{order:0}.moves,.themes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.moves,.themes{grid-template-columns:minmax(0,1fr)}.deck{padding:10px;border-radius:16px;background:#101014}.photo{display:none}.screen{position:relative;left:auto;top:auto;width:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.hero h1{max-width:16ch}.hero .head .brand{font-weight:900;font-size:22px;color:#fff}.hero .head p{max-width:60ch}
+.get{background:#071334;padding:20px 24px;margin:0 0 36px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.get pre{margin:0;padding:0;background:none}.get p{grid-column:1/-1;color:#dfe7f7;font-size:15.5px;max-width:none}
+.btn{font:700 16px/1 "Noto Sans",Cantarell,system-ui,sans-serif;min-height:46px;padding:0 22px;border:0;background:#fff;color:#071334;cursor:pointer;text-decoration:none;display:inline-grid;place-items:center;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.btn:hover{background:#d6e6ff}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+footer{color:var(--dim);font-size:15px}footer p+p{margin-top:10px}
+@media(max-width:600px){.get{grid-template-columns:minmax(0,1fr)}.get .btn{justify-self:start}}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="in">
+  <div class="head"><p class="brand">DeckPanel</p><h1>Your Steam Deck is the touch panel</h1>
+  <p>Play or work on an external monitor, and the Deck’s own screen shows batteries, volume, media, hardware and your phone. Think Stream Deck, with the hardware you already have.</p></div>
+  <div class="get"><pre><code id="cmd">curl -fsSL https://raw.githubusercontent.com/kraicl/deckpanel/main/install.sh | bash</code></pre>
+    <button class="btn" id="copy" type="button">Copy</button>
+    <p>Paste it into Konsole in desktop mode. No root needed, and it survives SteamOS updates.</p></div>
+  <div class="deck"><img class="photo" src="img/steamdeck.webp" width="1748" height="693" alt="">
+    <div class="screen"><img src="img/page0.png" width="1280" height="800" alt="DeckPanel on the Steam Deck: clock, batteries, Discord, microphone, media and volume"></div></div>
+</div></header>
+
+<nav aria-label="Sections"><div>
+  <a href="#features">Features</a><a href="#themes">Themes</a><a href="#modules">Your own tiles</a><a href="#install">Install</a><a href="manual.html">Manual</a><a href="https://github.com/kraicl/deckpanel">GitHub</a>
+</div></nav>
+
+<section class="band" id="features"><div class="in">
+  <div class="split"><img class="shot" src="img/page1.png" loading="lazy" width="1280" height="800" alt="System page with CPU, GPU, RAM, fan, network, SSD and brightness">
+    <div><h2>See how the Deck is doing</h2><p>Load and temperature of CPU and GPU, fan, memory, network and free space, while the game keeps the whole monitor.</p>
+      <p>Tapping a tile never takes the focus away from your game.</p></div></div>
+  <div class="split flip"><img class="shot" src="img/page2.png" loading="lazy" width="1280" height="800" alt="Extras page with timer, app mixer, do not disturb, night light and monitor brightness">
+    <div><h2>Turn down the game, not the voice chat</h2><p>The app mixer has its own volume for every program. Next to it: timer, do not disturb, night light and the brightness of your monitor.</p></div></div>
+  <div class="split"><img class="shot" src="img/page3.png" loading="lazy" width="1280" height="800" alt="Phone page with battery, notifications, clipboard and screenshot">
+    <div><h2>Leave the phone where it is</h2><p>Through KDE Connect you see its battery, notifications and incoming calls, and send it the clipboard or a screenshot. It all stays in your own network.</p></div></div>
+  <div class="split flip"><img class="shot" src="img/edit.png" loading="lazy" width="1280" height="800" alt="Edit mode with the volume tile selected">
+    <div><h2>Arrange it with your finger</h2><p>Drag tiles, resize them, add apps, Steam games and pages right on the panel. No config file needed.</p>
+      <div class="row"><a class="btn" href="manual.html">Open the manual</a></div></div></div>
+</div></section>
+
+<section class="band lift" id="themes"><div class="in">
+  <div class="head"><h2>Six themes</h2><p>One tap on the brush switches. Colours, corners and background can be changed, too.</p></div>
+  <div class="themes">
+    <figure><img class="shot" src="img/theme-Midnight.png" loading="lazy" width="800" height="500" alt="Midnight theme"><figcaption>Midnight</figcaption></figure>
+    <figure><img class="shot" src="img/theme-OLED.png" loading="lazy" width="800" height="500" alt="OLED theme"><figcaption>OLED</figcaption></figure>
+    <figure><img class="shot" src="img/theme-Nord.png" loading="lazy" width="800" height="500" alt="Nord theme"><figcaption>Nord</figcaption></figure>
+    <figure><img class="shot" src="img/theme-Cyberpunk.png" loading="lazy" width="800" height="500" alt="Cyberpunk theme"><figcaption>Cyberpunk</figcaption></figure>
+    <figure><img class="shot" src="img/theme-Discord.png" loading="lazy" width="800" height="500" alt="Discord theme"><figcaption>Discord</figcaption></figure>
+    <figure><img class="shot" src="img/theme-Light.png" loading="lazy" width="800" height="500" alt="Light theme"><figcaption>Light</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="modules"><div class="in two">
+  <div><h2>Missing a tile? Build it</h2>
+    <p style="margin-top:16px;color:var(--dim)">Any script that prints a line can be a tile. With a few lines of Python it becomes a module of its own, and you can hand it in for everyone.</p>
+    <div class="row"><a class="btn" href="https://github.com/kraicl/deckpanel/blob/main/docs/modules.md">Write a module</a></div></div>
+  <div><pre style="margin:0"><code>{"type": "script",
+ "label": "Living room",
+ "script": "~/bin/temperature.sh",
+ "interval": 60}</code></pre></div>
+</div></section>
+
+<section class="band lift" id="install"><div class="in two">
+  <div><h2 style="margin-bottom:18px">Install</h2><ol>
+      <li>Switch the Deck to desktop mode and open Konsole.</li>
+      <li>Paste the line from the top of this page.</li>
+      <li>Attach an external monitor. The panel appears on the Deck’s screen.</li></ol>
+    <p class="note">Without an external monitor the panel hides. It starts by itself in desktop mode, not in gaming mode.</p></div>
+  <div class="r2"><h2 style="margin-bottom:18px">Good to know</h2>
+    <h3>Requirements</h3><p>Steam Deck with SteamOS 3 and KDE Plasma 6. Other Linux systems are untested.</p>
+    <h3>Update</h3><p>When there is a new release, a download symbol appears at the top of the panel. Tap it to install. Your layout stays.</p>
+    <h3>Remove</h3><pre><code>bash ~/.local/share/deckpanel/uninstall.sh</code></pre>
+    <h3>Privacy</h3><p>Once a day the panel asks GitHub for a new release, which you can turn off. It also downloads album covers if a player gives a web address for them. Nothing else goes to the internet.</p></div>
+</div></section>
+
+<footer class="band"><div class="in">
+  <p>DeckPanel is free software under the GNU GPL, version 3 or later. <a href="https://github.com/kraicl/deckpanel">Source code and issues on GitHub</a></p>
+  <p>Unofficial community project, not affiliated with Valve, Elgato, Discord, Logitech or Anthropic. All pictures show example data.</p>
+</div></footer>
+<script>
+{
+  const b=document.getElementById('copy'),c=document.getElementById('cmd');
+  b.onclick=async()=>{
+    try{await navigator.clipboard.writeText(c.textContent);b.textContent='Copied'}
+    catch{getSelection().selectAllChildren(c);b.textContent='Press Ctrl+C'}
+    setTimeout(()=>b.textContent='Copy',2500)};
+}
+</script>
+</body>
+</html>
