@@ -80,6 +80,22 @@ details>:not(summary){margin-bottom:20px;color:var(--dim)}
 .btn:hover{background:#d6e6ff}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 footer{color:var(--dim);font-size:15px}footer p+p{margin-top:10px}
 @media(max-width:600px){.get{grid-template-columns:minmax(0,1fr)}.get .btn{justify-self:start}}
+
+/* motion: the panel changes its pages, sections slide in; all of it off with prefers-reduced-motion */
+.screen .next{position:absolute;inset:0;height:100%}
+.pause{display:block;margin:18px auto 0;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#071334b3;color:#fff;font:700 15px/1 "Noto Sans",Cantarell,system-ui,sans-serif;cursor:pointer}
+.pause:hover{background:#071334}.pause[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){
+.hero .head,.get{animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}.get{animation-delay:.1s}
+.hero .deck{animation:rise 1s .2s cubic-bezier(.2,.8,.2,1) backwards}
+.hero::before,.hero::after{animation:sweep 1.4s cubic-bezier(.2,.8,.2,1) backwards}.hero::after{animation-delay:.15s}
+.wait{opacity:0;transform:translate(var(--from,0),28px)}
+.come{transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--late,0s)}
+.themes .shot{transition:transform .3s}.themes figure:hover .shot{transform:scale(1.03)}
+.btn{transition:transform .2s,background .2s}.btn:hover{transform:translateY(-2px)}
+}
+@keyframes rise{from{opacity:0;transform:translateY(36px)}}
+@keyframes sweep{from{transform:translateX(-60vw) skewX(-22deg);opacity:0}}
 </style>
 </head>
 <body>
@@ -91,6 +107,7 @@ footer{color:var(--dim);font-size:15px}footer p+p{margin-top:10px}
     <p>Paste it into Konsole in desktop mode. No root needed, and it survives SteamOS updates.</p></div>
   <div class="deck"><img class="photo" src="img/steamdeck.webp" width="1748" height="693" alt="">
     <div class="screen"><img src="img/page0.png" width="1280" height="800" alt="DeckPanel on the Steam Deck: clock, batteries, Discord, microphone, media and volume"></div></div>
+  <button class="pause" id="pause" type="button" hidden>Pause</button>
 </div></header>
 
 <nav aria-label="Sections"><div>
@@ -161,6 +178,45 @@ footer{color:var(--dim);font-size:15px}footer p+p{margin-top:10px}
     try{await navigator.clipboard.writeText(c.textContent);b.textContent='Copied'}
     catch{getSelection().selectAllChildren(c);b.textContent='Press Ctrl+C'}
     setTimeout(()=>b.textContent='Copy',2500)};
+}
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  // the panel in the first picture goes through its pages
+  const screen=document.querySelector('.screen'),pause=document.getElementById('pause');
+  const pages=['img/page0.png','img/page1.png','img/page2.png','img/page3.png','img/page4.png'];
+  let at=0,paused=false,seen=true,busy=false;
+  const move={duration:650,easing:'cubic-bezier(.3,.8,.3,1)'};
+  const turn=async()=>{
+    if(paused||!seen||busy||document.hidden)return;
+    busy=true;
+    const old=screen.querySelector('img'),img=new Image(1280,800),to=(at+1)%pages.length;
+    img.src=pages[to];img.alt='';img.className='next';
+    try{
+      await img.decode();
+      screen.append(img);
+      old.animate([{transform:'none'},{transform:'translateX(-100%)'}],move);
+      await img.animate([{transform:'translateX(100%)'},{transform:'none'}],move).finished;
+      old.src=img.src;await old.decode();at=to;
+    }catch{}
+    img.remove();busy=false};
+  pause.hidden=false;
+  pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Play':'Pause'};
+  new IntersectionObserver(e=>seen=e.at(-1).isIntersecting).observe(screen);
+  setInterval(turn,3500);
+
+  // sections slide in once, when they are scrolled into view
+  const show=new IntersectionObserver(list=>{for(const {isIntersecting,target:t} of list)if(isIntersecting){
+    show.unobserve(t);t.classList.add('come');t.classList.remove('wait');
+    setTimeout(()=>t.classList.remove('come'),1600)}},{rootMargin:'0px 0px -8% 0px'});
+  const add=(t,from,late)=>{
+    if(t.getBoundingClientRect().top<innerHeight)return;  // already on the screen
+    t.style.setProperty('--from',from);t.style.setProperty('--late',late+'s');
+    t.classList.add('wait');show.observe(t)};
+  const wide=innerWidth>900;
+  document.querySelectorAll('.split').forEach(s=>{
+    const side=wide?(s.matches('.flip')?48:-48):0;
+    add(s.children[0],side+'px',0);add(s.children[1],-side/2+'px',.1)});
+  document.querySelectorAll('.themes figure').forEach((f,i)=>add(f,'0px',wide?i%3*.1:0));
+  document.querySelectorAll('.two>div').forEach((d,i)=>add(d,'0px',i%2*.1));
 }
 </script>
 </body>
