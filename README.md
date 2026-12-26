@@ -37,7 +37,7 @@ Prefer to read the code first? Clone the repository and run `./install.sh` from 
 
 The installer copies the program to `~/.local/share/deckpanel`, adds it to the start menu and autostart, and creates a KWin window rule so that the panel never takes the keyboard focus. Only programs you have installed get a tile on the first start.
 
-Other Linux systems with KDE Plasma 6 and a touchscreen may work, but are untested.
+DeckPanel is made for the Steam Deck only. Other handhelds, PCs and tablets are not supported.
 
 ## Use
 

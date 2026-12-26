@@ -79,7 +79,11 @@ details>:not(summary){margin-bottom:20px;color:var(--dim)}
 .btn{font:700 16px/1 "Noto Sans",Cantarell,system-ui,sans-serif;min-height:46px;padding:0 22px;border:0;background:#fff;color:#071334;cursor:pointer;text-decoration:none;display:inline-grid;place-items:center;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
 .btn:hover{background:#d6e6ff}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 footer{color:var(--dim);font-size:15px}footer p+p{margin-top:10px}
-@media(max-width:600px){.get{grid-template-columns:minmax(0,1fr)}.get .btn{justify-self:start}}
+@media(max-width:600px){.get{grid-template-columns:minmax(0,1fr)}.get .btn{justify-self:start}
+/* phones: the whole device right under the title, its grips cut off at the edges */
+.hero .in{display:flex;flex-direction:column}.get{order:3;margin:26px 0 0}.pause{order:2}
+.hero .deck{width:128%;margin-left:-14%;padding:0;background:none;border-radius:0}.hero .photo{display:block}
+.hero .screen{position:absolute;left:23.82%;top:7.96%;width:52.36%}}
 
 /* motion: the panel changes its pages, sections slide in; all of it off with prefers-reduced-motion */
 .screen .next{position:absolute;inset:0;height:100%}
@@ -161,7 +165,7 @@ footer{color:var(--dim);font-size:15px}footer p+p{margin-top:10px}
       <li>Attach an external monitor. The panel appears on the Deck’s screen.</li></ol>
     <p class="note">Without an external monitor the panel hides. It starts by itself in desktop mode, not in gaming mode.</p></div>
   <div class="r2"><h2 style="margin-bottom:18px">Good to know</h2>
-    <h3>Requirements</h3><p>A Steam Deck with SteamOS 3 (KDE Plasma 6) and an external monitor. DeckPanel is not made for other handhelds, PCs or tablets. It is tested on the LCD model, not yet on the OLED.</p>
+    <h3>Requirements</h3><p>A Steam Deck with SteamOS 3 and an external monitor. DeckPanel is not made for other handhelds, PCs or tablets.</p>
     <h3>Update</h3><p>When there is a new release, a download symbol appears at the top of the panel. Tap it to install. Your layout stays.</p>
     <h3>Remove</h3><pre><code>bash ~/.local/share/deckpanel/uninstall.sh</code></pre>
     <h3>Privacy</h3><p>Once a day the panel asks GitHub for a new release, which you can turn off. The weather tile sends the city you choose to Open-Meteo.com, the Steam profile tile downloads the frame of your avatar and an animated avatar from Steam, and album covers are downloaded if a player gives a web address for them. The panel sends nothing else to the internet.</p></div>
