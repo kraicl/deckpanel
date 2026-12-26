@@ -15,7 +15,7 @@ from .loader import TILE_TYPES, make_tile, offered_tiles
 from .theme import override_colours
 
 
-GROUPS = ("General", "System", "Sound", "Phone", "Shortcuts")  # Tile.group; its own name makes another one
+GROUPS = ("General", "System", "Sound", "Phone", "Steam", "Shortcuts")  # Tile.group; its own name makes another one
 
 
 class Keyboard(Gtk.Box):

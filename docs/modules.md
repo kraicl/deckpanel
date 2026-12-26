@@ -75,7 +75,7 @@ A complete module of this kind is [weather](../deckpanel/modules/weather/__init_
 | `type` | Name in `config.json`: small letters, digits, `_`. Must be unique |
 | `name` | Title; the user can replace it with `"label"` |
 | `description` | One line for the table in the README, Markdown allowed |
-| `group` | Where edit mode offers the tile: `General` (default), `System`, `Sound`, `Phone` or `Shortcuts` |
+| `group` | Where edit mode offers the tile: `General` (default), `System`, `Sound`, `Phone`, `Steam` or `Shortcuts` |
 | `source` | A `Source` class, available as `self.data`. For several: `{"audio": AudioSource, "notes": Notes}` gives `self.audio` and `self.notes`; name the most important one first, without its data the tile shows “No data” |
 | `options` | Settings with their defaults, read with `self.option("currency")` |
 | `presets` | Variants offered in edit mode, for example `[{"w": 2}]` |

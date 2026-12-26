@@ -98,6 +98,8 @@ class DeckPanel:
             btn.get_style_context().add_class("tab")
             btn.connect("clicked", lambda _b, idx=i: self._tab_clicked(idx))
             tab_row.pack_start(btn, False, False, 0)
+            if len(pages) > 5:
+                btn.get_style_context().add_class("narrow")
             self.tabs.append(btn)
         # many pages: the tabs scroll instead of pushing the buttons off the screen
         self.tab_scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
@@ -299,7 +301,8 @@ class DeckPanel:
                     t.freeze(a.width, a.height)
         self.page = idx
         self.close_notice()
-        self.close_picker()
+        if not isinstance(self.picker, Picker):  # the choice of tiles stays open for the other page
+            self.close_picker()
         if self.editor and changed:
             self.editor.page_changed()
         self.stack.set_visible_child_name(self._current_view())

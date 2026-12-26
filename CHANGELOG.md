@@ -2,8 +2,16 @@
 
 The section of a version is its description on GitHub and in the panel.
 
-## 0.2.1
+## 0.3.0
 
+- New tiles in the group Steam:
+  - Recently played: tap a cover to start the game
+  - Profile: name and avatar with its frame, animated if yours is (`"animate": false` turns that off)
+  - Downloads: progress, speed and remaining time
+  - Running game: play time and a button to quit it, also if it hangs
+  - Status (online, away, invisible) and friends list
+- Choosing tiles: tap another page at the top and the choice stays open, the groups look different from the pages
+- Small network and media tiles no longer overlap their own content, apps without an icon get a neutral one
 - Edit mode shows the version of DeckPanel at the bottom left
 
 ## 0.2.0

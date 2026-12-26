@@ -19,7 +19,7 @@ class Tile(Gtk.DrawingArea):
     type = None  # name in config.json; without it the class is not offered as a tile
     name = ""  # title, the user can change it with "label"
     description = ""  # one line for the table in the README
-    group = "General"  # where edit mode offers it: General, System, Sound, Phone or Shortcuts
+    group = "General"  # where edit mode offers it: General, System, Sound, Phone, Steam or Shortcuts
     source = None  # a Source class -> self.data, or {"audio": AudioSource, ...} -> self.audio, ...
     options = {}  # settings in config.json with their default values, read with self.option("...")
     presets = None  # variants offered in edit mode, e.g. [{"w": 2}]; None: just the plain tile
@@ -258,7 +258,7 @@ class StatTile(Tile):
         self.header(cr, W, icon, title)
         sparkline(cr, 14, H * 0.45, W - 28, H * 0.42, hist, colour, vmax)
         text(cr, value, W / 2, H * 0.47, min(46, H * 0.2), theme.FG, bold=True)
-        text(cr, sub, W / 2, H - 14, 17, sub_colour, max_w=W - 20)
+        text(cr, sub, W / 2, H - 14, 17, sub_colour or theme.DIM, max_w=W - 20)
 
 
 class SwitchTile(Tile):

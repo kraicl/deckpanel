@@ -155,9 +155,26 @@ class Edit(unittest.TestCase):
         self.assertIn("script", offered)
         self.assertEqual(offered.count("headset"), 1)
         self.assertNotIn("g321", offered)
-        self.assertEqual({k: offered.count(k) for k in offered if offered.count(k) > 1}, {"upower": 4, "brightness": 2})
+        self.assertEqual({k: offered.count(k) for k in offered if offered.count(k) > 1}, {"upower": 4, "brightness": 2, "steam": 4})
         self.panel.close_picker()
         self.assertEqual(self.panel.stack.get_visible_child_name(), "edit")
+
+    def test_choice_stays_open_for_another_page(self):
+        e = self.start([{"type": "clock"}], [])
+        e.pick_tile()
+        choice = self.panel.picker
+        choice.go(2)
+        self.panel.tabs[1].clicked()
+        self.assertIs(self.panel.picker, choice)
+        self.assertEqual((self.panel._current_view(), choice.page), ("picker", 2))
+        self.panel.tabs[1].clicked()  # not a wish to rename it
+        self.assertIs(self.panel.picker, choice)
+        self.panel.close_picker()
+        e.add_tile({"type": "cpu"})
+        self.assertEqual([kinds(p["tiles"]) for p in e.pages], [["clock"], ["cpu"]])
+        e.rename_page()
+        self.panel.tabs[0].clicked()  # the keyboard belongs to one page
+        self.assertIsNone(self.panel.picker)
 
     def test_choice_lists_nothing_twice(self):
         apps = [{"type": "command", "label": "Mozilla Firefox", "command": ["gtk-launch", "org.mozilla.firefox.desktop"],
@@ -175,7 +192,7 @@ class Edit(unittest.TestCase):
         for twice in ("Firefox", "Lock"):
             self.assertNotIn(twice, [t.label for t, _u, _a in items])
         self.assertEqual([b.get_label() for b in p.buttons],
-                         ["General", "System", "Sound", "Phone", "Shortcuts", "Apps"])
+                         ["General", "System", "Sound", "Phone", "Steam", "Shortcuts", "Apps"])
 
     def test_choice_by_touch(self):
         e = self.start([])

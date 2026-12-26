@@ -222,8 +222,8 @@ class MediaTile(Tile):
         cx = x0 + rw / 2
         text(cr, m.title or m.player.split(".")[-1], cx, H * 0.2 + 6, 24, theme.FG, bold=True, max_w=rw)
         text(cr, m.artist, cx, H * 0.2 + 36, 18, theme.DIM, max_w=rw)
-        s = self.ICONS
-        y = H * 0.2 + 52
+        s = int(min(self.ICONS, rw / 3 - 6))  # a small tile has less room
+        y = H * 0.2 + 52 + (self.ICONS - s) / 2
         for i, icon in enumerate(["media-skip-backward",
                                   "media-playback-pause" if m.playing else "media-playback-start",
                                   "media-skip-forward"]):
@@ -231,7 +231,8 @@ class MediaTile(Tile):
             size = s
             if self.pressed and self._button(self.press_xy[0], W, H) == i:
                 size = int(s * 0.8)
-                rounded(cr, ix - 46, y - 4, 92, s + 8, 16)
+                half = min(46, rw / 6)
+                rounded(cr, ix - half, y - 4, 2 * half, s + 8, 16)
                 cr.set_source_rgb(*theme.TILE_PRESSED)
                 cr.fill()
             draw_mono(cr, icon, ix - size / 2, y + (s - size) / 2, size)

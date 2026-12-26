@@ -77,8 +77,10 @@ Everything is stored in `~/.config/deckpanel/config.json`. Save the file and the
 | `discord` | Unread Discord notifications and “In voice”; tap to open Discord | `command` `"flatpak run com.discordapp.Discord"` |
 | `disk` | Free space (`path`) and SSD temperature | `path` `"/home"` |
 | `dnd` | KDE's do not disturb |  |
+| `downloads` | What Steam is downloading, with speed and remaining time (both estimated); tap to open the list |  |
 | `fan` | Fan speed as a ring (`max` = rpm for 100 %) | `max` `7300` |
 | `g321` | Battery of the Logitech G321 LIGHTSPEED headset, read from its dongle. `headset` includes it |  |
+| `game` | The running Steam game with play time and a button to quit it, also if it hangs. Quitting takes two taps, what is not saved is lost |  |
 | `gpu` | GPU load over time, with temperature and power |  |
 | `headset` | Battery of the connected headset: Bluetooth, or the Logitech G321 with its dongle. With several, the one that plays the sound |  |
 | `media` | Previous, play/pause, next, with cover and progress |  |
@@ -92,8 +94,11 @@ Everything is stored in `~/.config/deckpanel/config.json`. Save the file and the
 | `phone_clipboard` | Send the clipboard to the phone | `match` |
 | `phone_notifications` | Phone notifications. Shows app and sender, the text only after a tap | `match` |
 | `phone_screenshot` | Send a screenshot of the biggest monitor to the phone | `match` |
+| `profile` | Your Steam name and avatar with its frame, animated if you use an animated one (`"animate": false` turns that off); tap to open your profile | `animate` `true` |
 | `ram` | Memory in use over time |  |
+| `recent` | The Steam games you played last, a tap starts one. While another game is running, it asks for a second tap |  |
 | `script` | Output of your own `script`, run every `interval` seconds, see [docs/modules.md](docs/modules.md#without-python-the-script-tile). `command` is started by a tap | `script`, `interval` `30`, `command` |
+| `steam` | Sets your Steam status or opens the friends list: `online`, `away`, `invisible` or `friends` | `open` `"friends"` |
 | `timer` | Countdown (`minutes`). Several timers need different labels | `minutes` `10` |
 | `upower` | Battery of a device. `match` is part of its model name, `BAT1` for the Deck, or simply `mouse`, `keyboard`, `gamepad`, `headset` | `match` |
 | `volume` | Left half quieter, right half louder (`step`) | `step` `5` |
@@ -125,7 +130,7 @@ Single tiles also take `bg`, `fg`, `dim`, `accent`, `border`, `radius`, `alpha`,
 
 ## Privacy
 
-Once a day DeckPanel asks GitHub whether there is a new release; nothing is installed without your tap. `"update_check": false` at the top level of `config.json` turns that off. It sends no other data anywhere on its own. It reads notifications and phone data on the local system only. Two built-in tiles use the internet: the weather tile sends the city you typed in and its coordinates to [Open-Meteo.com](https://open-meteo.com/), and if a player reports a cover as a web address, the picture is downloaded from there and kept in `~/.cache/deckpanel`.
+Once a day DeckPanel asks GitHub whether there is a new release; nothing is installed without your tap. `"update_check": false` at the top level of `config.json` turns that off. It sends no other data anywhere on its own. It reads notifications and phone data on the local system only. Three built-in tiles use the internet: the weather tile sends the city you typed in and its coordinates to [Open-Meteo.com](https://open-meteo.com/), the profile tile downloads the frame of your avatar and an animated avatar from Steam's picture server, and if a player reports a cover as a web address, the picture is downloaded from there. Pictures are kept in `~/.cache/deckpanel`. The other Steam tiles only read what Steam stores on the Deck.
 
 ## Development
 

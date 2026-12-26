@@ -144,8 +144,15 @@ window {{ background-color: {css_col(theme['bg'])}; {bg_img} }}
 .tab.armed label {{ color: #101010; }}
 .editbar {{ padding: 0 {theme.get('gap', 14)}px {theme.get('gap', 14)}px {theme.get('gap', 14)}px; }}
 .icon {{ padding-left: {round(12 * ts)}px; padding-right: {round(12 * ts)}px; min-width: {round(24 * ts)}px; }}
+.narrow {{ padding: {pad_v}px {round(pad_h * 0.7)}px; }}
 .tool {{ padding: {pad_v}px {round(pad_h * 0.6)}px; }}
 .tool label {{ font-size: {round(font_px * 0.85)}px; }}
+.groups {{ background: {css_col(theme['tile'])}; border: 1px solid {css_col(theme['border'])}; border-radius: {tab_r}px; padding: 0 8px; }}
+.group {{ background: transparent; background-image: none; border: none; border-radius: 0; box-shadow: none; outline: none; text-shadow: none;
+  padding: {pad_v}px {round(pad_h * 0.55)}px {pad_v - 4}px; border-bottom: 4px solid transparent; }}
+.group label {{ color: {css_col(theme['dim'])}; font-family: "{theme.get('font', 'Noto Sans')}"; font-size: {round(font_px * 0.85)}px; font-weight: bold; }}
+.group.active {{ border-bottom-color: {css_col(theme['accent'])}; }}
+.group.active label {{ color: {css_col(theme['fg'])}; }}
 .status {{ color: {css_col(theme['dim'])}; font-family: "{theme.get('font', 'Noto Sans')}"; font-size: 17px; }}
 .field {{ color: {css_col(theme['fg'])}; font-family: "{theme.get('font', 'Noto Sans')}"; font-size: 30px; font-weight: bold; }}
 .notes {{ color: {css_col(theme['fg'])}; font-family: "{theme.get('font', 'Noto Sans')}"; font-size: 22px; }}
@@ -222,4 +229,4 @@ def volume_colour(pct, normal):
 def temp_colour(t):
     if t is None:
         return DIM
-    return RED if t >= 85 else YELLOW if t >= 70 else FG
+    return RED if t >= 85 else YELLOW if t >= 70 else DIM

@@ -212,8 +212,9 @@ class NetTile(Tile):
         vmax = max(s.hist["rx"] + s.hist["tx"] + [100_000])
         sparkline(cr, 14, H * 0.4, W - 28, H * 0.47, s.hist["rx"], theme.GREEN, vmax)
         sparkline(cr, 14, H * 0.4, W - 28, H * 0.47, s.hist["tx"], theme.BLUE, vmax)
-        text(cr, "↓ " + human_bytes(s.rx, True), W * 0.3, H * 0.4, 30, theme.GREEN, bold=True)
-        text(cr, "↑ " + human_bytes(s.tx, True), W * 0.72, H * 0.4, 30, theme.BLUE, bold=True)
+        size = min(30, W * 0.068)
+        text(cr, "↓ " + human_bytes(s.rx, True), W * 0.27, H * 0.4, size, theme.GREEN, bold=True, max_w=W * 0.45)
+        text(cr, "↑ " + human_bytes(s.tx, True), W * 0.74, H * 0.4, size, theme.BLUE, bold=True, max_w=W * 0.45)
 
 
 class DiskTile(Tile):

@@ -12,7 +12,7 @@ enabled = True  # "vibration" in config.json
 _lock = threading.Lock()
 
 
-def _steam_runs():
+def steam_runs():
     """Opening the controller while nobody uses it would make the kernel switch it over. Steam has it open anyway."""
     try:
         with open(os.path.expanduser("~/.steam/steam.pid")) as f:
@@ -41,7 +41,7 @@ def _send(strength):
     if not _lock.acquire(blocking=False):  # still busy with the last one
         return
     try:
-        path = _device() if _steam_runs() else None
+        path = _device() if steam_runs() else None
         if path:
             fd = os.open(path, os.O_RDWR)
             try:

@@ -8,10 +8,12 @@ import time
 
 from gi.repository import GdkPixbuf, GLib
 
-from deckpanel import Source, Tile, draw_icon, draw_mono, rounded, spawn, text, theme
+from deckpanel import Source, Tile, draw_contain, draw_cover, draw_icon, draw_mono, rounded, spawn, text, theme
 from deckpanel.modules.desktop import DesktopSource
 
 STEAM_ROOT = os.path.expanduser("~/.local/share/Steam")
+# Only the process itself: Steam's launchers around it carry the same words as arguments, but not the game as a child
+REAPER = re.compile(r"\S*/reaper SteamLaunch AppId=(\d+)")
 
 
 def process_start(pid):
@@ -33,6 +35,7 @@ class Processes(Source):
         super().__init__(app)
         self.cmdlines = []
         self.game = None  # (Steam app id, start time)
+        self.game_pid = None  # Steam's helper process around the game
         self._known = {}  # pid -> (command line, round in which it appeared)
         self._round = 0
 
@@ -52,14 +55,26 @@ class Processes(Source):
             known[pid] = cmd, since
         self._known = known
         self.cmdlines = [cmd for cmd, _since in known.values()]
-        self.game = next(((m[1], process_start(pid)) for pid, (cmd, _since) in known.items()
-                          if "reaper SteamLaunch AppId=" in cmd and (m := re.search(r"AppId=(\d+)", cmd))), None)
+        pid, appid = next(((int(pid), m[1]) for pid, (cmd, _since) in known.items()
+                           if (m := REAPER.match(cmd))), (None, None))
+        self.game, self.game_pid = pid and (appid, process_start(pid)), pid
 
     def demo(self):
         self.cmdlines = ["ubuntu12_32/steam", "dolphin"]
 
     def is_running(self, needle):
         return bool(needle) and any(needle in c for c in self.cmdlines)
+
+
+def steam_libraries():
+    """Folders with Steam games, also on the memory card."""
+    libs = [STEAM_ROOT]
+    try:
+        with open(f"{STEAM_ROOT}/steamapps/libraryfolders.vdf") as f:
+            libs += re.findall(r'"path"\s+"([^"]+)"', f.read())
+    except OSError:
+        pass
+    return list(dict.fromkeys(libs))
 
 
 class SteamGames(Source):
@@ -78,18 +93,9 @@ class SteamGames(Source):
             threading.Thread(target=self._load, args=(appid,), daemon=True).start()
         return self.info.get(appid)
 
-    def _libraries(self):
-        libs = [STEAM_ROOT]
-        try:
-            with open(f"{STEAM_ROOT}/steamapps/libraryfolders.vdf") as f:
-                libs += re.findall(r'"path"\s+"([^"]+)"', f.read())
-        except OSError:
-            pass
-        return list(dict.fromkeys(libs))
-
     def _load(self, appid):
         name = None
-        for lib in self._libraries():
+        for lib in steam_libraries():
             try:
                 with open(f"{lib}/steamapps/appmanifest_{appid}.acf", errors="ignore") as f:
                     mm = re.search(r'"name"\s+"([^"]+)"', f.read())
@@ -117,6 +123,38 @@ class SteamGames(Source):
                 pass
         self.info[appid] = {"name": name or f"App {appid}", **pix}
         self._loading.discard(appid)
+
+
+def play_time(started):
+    mins = max(0, int((time.time() - started) // 60))
+    return f"{mins // 60}:{mins % 60:02d} h" if mins >= 60 else f"{mins} min"
+
+
+def paint_artwork(cr, W, H, info):
+    """The game's picture with its logo as background of a whole tile."""
+    bg = info.get("hero") or info.get("header")
+    draw_cover(cr, bg, 0, 0, W, H, radius=theme.RADIUS, align_y=0.35)
+    # darken for readability
+    rounded(cr, 0, 0, W, H, theme.RADIUS)
+    cr.set_source_rgba(0, 0, 0, 0.45 if bg else 0)
+    cr.fill()
+    if theme.BORDER[3] > 0:  # the picture has covered the one of the tile
+        rounded(cr, 0.75, 0.75, W - 1.5, H - 1.5, theme.RADIUS)
+        cr.set_source_rgba(*theme.BORDER)
+        cr.set_line_width(1.5)
+        cr.stroke()
+    if info.get("logo"):
+        draw_contain(cr, info["logo"], W * 0.08, H * 0.1, W * 0.84, H * 0.55)
+    else:
+        text(cr, info["name"], W / 2, H * 0.45, 30, theme.WHITE if bg else theme.FG, bold=True, max_w=W - 40)
+
+
+def pill(cr, label, x, y, w, size=18, colour=None, back=(0, 0, 0, 0.55)):
+    """A short text on a rounded background, 36 high."""
+    rounded(cr, x, y, w, 36, 18)
+    cr.set_source_rgba(*back)
+    cr.fill()
+    text(cr, label, x + w / 2, y + 25, size, colour or theme.WHITE, bold=True, max_w=w - 12)
 
 
 class CommandTile(Tile):
@@ -150,7 +188,9 @@ class CommandTile(Tile):
             m = int(s * 0.82)  # symbols look bigger than app logos
             draw_mono(cr, self.cfg.get("icon", "system-run"), W / 2 - m / 2, H / 2 - m / 2 - 22, m)
         else:
-            draw_icon(cr, self.cfg.get("icon", "system-run"), W / 2 - s / 2, H / 2 - s / 2 - 22, s)
+            icon = self.cfg.get("icon", "system-run")  # one name or several to choose from
+            draw_icon(cr, [*(icon if isinstance(icon, list) else [icon]), "application-x-executable"],
+                      W / 2 - s / 2, H / 2 - s / 2 - 22, s)
         if now < self.armed_until:
             rounded(cr, 4, 4, W - 8, H - 8, max(0, theme.RADIUS - 4))
             cr.set_source_rgb(*theme.YELLOW)

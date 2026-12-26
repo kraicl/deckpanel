@@ -29,14 +29,17 @@ class Picker(Gtk.Box):
         self.tiles = []
         self.buttons = []
         head = Gtk.Box(spacing=8, margin=self.gap, margin_bottom=0)
+        names = Gtk.Box()  # looks unlike the pages of the panel right above it
+        names.get_style_context().add_class("groups")
+        head.pack_start(names, False, False, 0)
         size = self.COLS * self.ROWS
         for g, (title, entries) in enumerate(groups):
             items = [(make_tile(app, cfg), used, action) for cfg, used, action in entries]
             self.tiles += [i[0] for i in items]
             self.pages += [(g, items[n:n + size]) for n in range(0, len(items), size)]
-            self.buttons.append(self._button(title, lambda g=g: self.show_group(g)))
-            head.pack_start(self.buttons[-1], False, False, 0)
-        head.pack_end(self._button("Back", app.close_picker), False, False, 0)
+            self.buttons.append(self._button(title, lambda g=g: self.show_group(g), "group"))
+            names.pack_start(self.buttons[-1], False, False, 0)
+        head.pack_end(self._button("Back", app.close_picker, "tab", "tool"), False, False, 0)
         self.pack_start(head, False, False, 0)
         self.view = Gtk.DrawingArea()
         self.view.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK
@@ -59,9 +62,9 @@ class Picker(Gtk.Box):
         self.go(0)
 
     @staticmethod
-    def _button(label, action):
+    def _button(label, action, *classes):
         b = Gtk.Button(label=label, can_focus=False)
-        for name in ("tab", "tool"):
+        for name in classes:
             b.get_style_context().add_class(name)
         b.connect("clicked", lambda _b: action())
         return b
@@ -182,6 +185,9 @@ class Picker(Gtk.Box):
         cr.restore()
         if used:
             cx, cy = cw - 20, 20
+            cr.arc(cx, cy, 17, 0, 7)  # keeps apart what the tile shows there
+            cr.set_source_rgb(*theme.TILE)
+            cr.fill()
             cr.arc(cx, cy, 12, 0, 7)
             cr.set_source_rgb(*theme.ACCENT)
             cr.fill()
@@ -241,8 +247,11 @@ class Picker(Gtk.Box):
         return False
 
     def _draw_foot(self, cr, W, H):
-        """Arrows, and a dot for every page of the group."""
+        """Arrows, a dot for every page of the group and the page of the panel that gets the tile."""
         y = H - self.FOOT / 2
+        if self.app.editor:
+            name = self.app.editor.pages[self.app.page]["name"]
+            text(cr, f"Adds to “{name}”", self.gap, y + 6, 17, theme.DIM, align="left", max_w=W * 0.3)
         group = [p for p, (g, _items) in enumerate(self.pages) if g == self.pages[self.page][0]]
         for sign, there in ((-1, self.page > 0), (1, self.page < len(self.pages) - 1)):
             if there:

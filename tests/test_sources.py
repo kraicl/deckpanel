@@ -286,8 +286,12 @@ class Sources(unittest.TestCase):
         self.assertFalse(src.is_running("sleep " + seconds))
 
     def test_running_steam_game(self):
-        cmd = "import time; time.sleep(60)  # reaper SteamLaunch AppId=42 --"
-        proc = subprocess.Popen([sys.executable, "-c", cmd])
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        with open(f"{folder.name}/SteamLaunch", "w") as f:
+            f.write("import time; time.sleep(60)")
+        proc = subprocess.Popen(["/x/reaper", "SteamLaunch", "AppId=42", "--"], executable=sys.executable,
+                                cwd=folder.name)
         self.addCleanup(proc.wait)
         self.addCleanup(proc.kill)
         time.sleep(0.2)
