@@ -127,7 +127,7 @@ details>:not(summary){margin-bottom:20px;color:var(--dim)}
 </div></header>
 
 <nav aria-label="Sections"><div>
-  <a href="./">DeckPanel</a><a href="#controls">Controls</a><a href="#editing">Edit tiles</a><a href="#phone">Phone</a><a href="#themes">Themes</a><a href="#help">Troubleshooting</a>
+  <a href="./">DeckPanel</a><a href="#controls">Controls</a><a href="#editing">Edit tiles</a><a href="#steam">Steam</a><a href="#weather">Weather</a><a href="#phone">Phone</a><a href="#themes">Themes</a><a href="#help">Troubleshooting</a>
 </div></nav>
 
 <section class="band" id="controls"><div class="in">
@@ -158,6 +158,28 @@ details>:not(summary){margin-bottom:20px;color:var(--dim)}
     <div><h2>Add a page</h2><p>The <span class="key">+</span> at the top adds a page. Type its name right on the screen; every key lights up and the Deck ticks if Steam is running.</p><ul>
       <li>Rename: tap the open tab once more.</li>
       <li>Move or delete: the buttons are at the bottom while no tile is selected. Only empty pages can be deleted.</li></ul></div></div>
+</div></section>
+
+<section class="band" id="steam"><div class="in">
+  <div class="split flip"><img class="shot" src="img/steam.png" width="1280" height="800" alt="Steam page with profile, running game, recently played games, downloads, status and friends">
+    <div><h2>Steam tiles</h2><p>They are new in version 0.3.0 and not on the panel from the start: tap the pencil, then <b>+ Tile</b>, and choose the group <b>Steam</b>. A page of its own gives them the most room.</p>
+      <p>They need no login and no API key, because they read what Steam stores on the Deck.</p></div></div>
+  <dl style="margin-top:44px">
+    <div><dt>Recently played</dt><dd>Tap a cover to start the game. The running one has a green frame. While a game is running, starting another one takes a second tap. A wider or higher tile shows more games. Games added from outside Steam don’t appear.</dd></div>
+    <div><dt>Running game</dt><dd>Play time of this session and in total. <b>Quit</b> takes two taps; what the game hasn’t saved is lost. If it doesn’t react, the button changes to <b>Force quit</b> after 8 seconds.</dd></div>
+    <div><dt>Profile</dt><dd>Your name and avatar with the frame you chose in Steam, plus the running game or your play time of the last two weeks. Tap to open your profile. Animated frames and avatars move; <code>"animate": false</code> on the tile in <code>config.json</code> stops them.</dd></div>
+    <div><dt>Downloads</dt><dd>Progress, speed and remaining time. They are estimates that include other network traffic. Tap to open the downloads in Steam.</dd></div>
+    <div><dt>Online, Away, Invisible</dt><dd>Sets your Steam status. The tile can’t show which one is active.</dd></div>
+    <div><dt>Friends</dt><dd>Opens the friends list.</dd></div></dl>
+</div></section>
+
+<section class="band lift" id="weather"><div class="in">
+  <div class="split"><img class="shot" src="img/weather.png" width="620" height="227" alt="Weather tile with temperature and forecast">
+    <div><h2>Weather</h2><ol>
+      <li>Tap the pencil, then <b>+ Tile</b>, and choose the weather in the group <b>General</b>.</li>
+      <li>After <b>Done</b>, tap the tile and type in your city.</li>
+      <li>Make the tile wider or higher to see the forecast.</li></ol>
+      <p>For degrees Fahrenheit, set <code>"fahrenheit": true</code> on the tile in <code>config.json</code>. The data comes from Open-Meteo.com.</p></div></div>
 </div></section>
 
 <section class="band" id="phone"><div class="in">

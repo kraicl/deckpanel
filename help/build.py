@@ -23,6 +23,7 @@ sys.argv = [sys.argv[0], "--render=unused", "--demo"]  # draw off-screen, with t
 sys.dont_write_bytecode = True
 from deckpanel.core import app, config, loader  # noqa: E402
 from deckpanel.core.theme import PRESETS  # noqa: E402
+from deckpanel.modules.media import demo_cover  # noqa: E402
 from deckpanel.modules.phone.call import show_call  # noqa: E402
 from gi.repository import GdkPixbuf, GLib, Gtk  # noqa: E402
 
@@ -62,6 +63,24 @@ def select():
     p.redraw()
 
 
+STEAM = [{"type": "profile", "w": 2}, {"type": "game", "w": 2}, {"type": "recent", "w": 4},
+         {"type": "downloads", "w": 2}, {"type": "steam", "open": "online"}, {"type": "steam", "open": "friends"}]
+
+
+def extra_page(tiles):
+    """Tiles that are not part of the default layout."""
+    p.close_picker()
+    p.editor = None
+    p.cfg["pages"] = example["pages"][:4] + [{"name": "Steam", "tiles": tiles}]
+    p._build_ui()
+    p.show_page(4)
+    if tiles is STEAM:
+        game = tile("game")
+        game.processes.game = "1", time.time() - 4980
+        game.steam.info["1"] = {"name": "Neon Harbour", "hero": demo_cover()}
+        game.account.playtime["1"] = 2520
+
+
 steps = [(None, lambda: p.show_page(0))]
 steps += [(f"page{i}", lambda i=i: p.show_page(i)) for i in range(5)]
 steps += [("message", lambda: (p.show_page(3), open_note())),
@@ -70,7 +89,8 @@ steps += [("message", lambda: (p.show_page(3), open_note())),
 steps += [(f"theme-{n}", lambda n=n: theme(n)) for n in PRESETS]
 steps += [(None, lambda: theme("Midnight")), (None, p.start_editing), ("edit", select),
           ("picker", lambda: p.editor.pick_tile()), (None, p.close_picker),
-          ("keyboard", lambda: p.editor.new_page())]
+          ("keyboard", lambda: p.editor.new_page()),
+          ("steam", lambda: extra_page(STEAM)), ("weather", lambda: extra_page([{"type": "weather", "w": 2}]))]
 
 
 def step(i=0):
@@ -84,6 +104,10 @@ def step(i=0):
     def save():
         if name:
             pix = p.win.get_pixbuf()
+            if name == "weather":  # only the tile
+                a = p.page_tiles[p.page][0].get_allocation()
+                x, y = p.page_tiles[p.page][0].translate_coordinates(p.win, 0, 0)
+                pix = pix.new_subpixbuf(x, y, a.width, a.height)
             if name.startswith("theme-"):
                 pix = pix.scale_simple(800, 500, GdkPixbuf.InterpType.HYPER)
             shots[name] = bytes(pix.save_to_bufferv("png", [], [])[1])

@@ -9,14 +9,15 @@ Think Stream Deck, but with the hardware you already have.
 
 - **Never gets in the way:** tapping a tile doesn't take the focus away from your game. Without an external monitor the panel hides, and it comes back when you plug one in.
 - **Shows what matters:** batteries of Deck, mouse and headset, CPU, GPU, RAM, fan, network, SSD, running Steam game with play time.
-- **Controls things:** volume (also per app), microphone, audio output, media, brightness, night light, do not disturb, timer, apps and your own commands.
+- **Controls things:** volume (also per app), microphone, audio output, media, brightness, night light, do not disturb, timer, weather, apps and your own commands.
+- **Knows your Steam account** without a login: recently played games to start, downloads, your profile with its animated frame, a button to quit a game that hangs.
 - **Knows your phone** through KDE Connect: battery, notifications, incoming calls, clipboard, screenshots.
 - **Extensible:** a new tile is one small Python class, or any script that prints a line.
 - **Set up by touch:** drag, resize, add and remove tiles and pages right on the panel. Six themes included.
 
 | | |
 |---|---|
-| ![System page](docs/img/page1.png) | ![Phone page](docs/img/page3.png) |
+| ![Steam page](docs/img/steam.png) | ![System page](docs/img/page1.png) |
 | ![Edit mode](docs/img/edit.png) | ![Cyberpunk theme](docs/img/theme-Cyberpunk.png) |
 
 ## Install

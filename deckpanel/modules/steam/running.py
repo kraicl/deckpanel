@@ -64,7 +64,7 @@ class GameTile(Tile):
     def __init__(self, app, cfg):
         super().__init__(app, cfg)
         self.armed_until = 0
-        self.asked = (None, 0)  # (process that was told to quit, when)
+        self.asked = (-1, 0)  # (process that was told to quit, when)
 
     @staticmethod
     def button(W, H):

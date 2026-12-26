@@ -74,7 +74,8 @@ class RecentGames(Source):
 
     def demo(self):
         self.games = [(str(i), name) for i, name in enumerate(
-            ("Neon Harbour", "Moss & Stone", "Orbit Runner", "Paper Kingdom", "Deep Signal", "Last Tram"), 1)]
+            ("Neon Harbour", "Moss & Stone", "Orbit Runner", "Paper Kingdom", "Deep Signal", "Last Tram", "Tiny Orchard",
+             "Glass Canyon"), 1)]
 
 
 class RecentTile(Tile):
