@@ -5,7 +5,7 @@ Everything a module needs can be imported from here, see docs/modules.md.
 """
 import gi
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
