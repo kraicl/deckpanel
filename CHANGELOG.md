@@ -2,6 +2,10 @@
 
 The section of a version is its description on GitHub and in the panel.
 
+## 0.2.1
+
+- Edit mode shows the version of DeckPanel at the bottom left
+
 ## 0.2.0
 
 - New tile: weather with a forecast. Tap it to choose the city; the data comes from Open-Meteo.com

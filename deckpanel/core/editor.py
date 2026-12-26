@@ -7,6 +7,7 @@ import time
 import cairo
 from gi.repository import Gdk, GLib, Gtk, Pango
 
+from .. import __version__
 from . import config, haptic, theme
 from .config import MAX_ROWS, arrange
 from .draw import rounded, text
@@ -138,7 +139,7 @@ class Editor:
     def build_toolbar(self):
         bar = Gtk.Box(spacing=8)
         bar.get_style_context().add_class("editbar")
-        self.status = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
+        self.status = Gtk.Label(height_request=48, xalign=0, ellipsize=Pango.EllipsizeMode.END)  # room for two lines
         self.status.get_style_context().add_class("status")
         bar.pack_start(self.status, True, True, 0)
         self.tile_box, self.page_box = Gtk.Box(spacing=8), Gtk.Box(spacing=8)
@@ -179,7 +180,7 @@ class Editor:
         self.delete_btn.set_visible(not self.tiles and len(self.pages) > 1)
         hint = self.message if time.time() < self.message_until else \
             self.widget(self.selected).label or "Selected" if self.selected is not None else \
-            self.HINT
+            f"{self.HINT}\nDeckPanel {__version__}"
         self.status.set_text(hint)
         self.view.queue_draw()
 

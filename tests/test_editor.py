@@ -5,6 +5,7 @@ from unittest import mock
 
 import cairo
 from common import Silence, app, config, panel_with, read_config, wait_for
+from deckpanel import __version__
 
 
 def kinds(tiles):
@@ -26,6 +27,15 @@ class Edit(unittest.TestCase):
     def tap(self, i):
         self.e.press(*self.middle(i))
         self.e.release(*self.middle(i))
+
+    def test_version_is_shown(self):
+        e = self.start([{"type": "clock"}])
+        height = e.view.get_allocated_height()
+        self.assertIn(__version__, e.status.get_text())
+        self.tap(0)
+        self.assertNotIn(__version__, e.status.get_text())
+        wait_for(lambda: False, 0.2)
+        self.assertEqual(e.view.get_allocated_height(), height)  # the tiles don't jump
 
     def test_select_resize_remove(self):
         e = self.start([{"type": "clock"}, {"type": "cpu"}])
