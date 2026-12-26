@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DeckPanel – a touch panel on your Steam Deck</title>
-<meta name="description" content="Turns the Steam Deck's own screen into a touch panel while you play or work on an external monitor. Free and open source.">
+<meta name="description" content="Turns the Steam Deck's own screen into a touch panel while you play or work on an external monitor. For the Steam Deck only, free and open source.">
 <meta property="og:title" content="DeckPanel">
 <meta property="og:description" content="Turns the Steam Deck's own screen into a touch panel while you play or work on an external monitor.">
 <meta property="og:image" content="https://kraicl.github.io/deckpanel/img/page0.png">
@@ -104,7 +104,7 @@ footer{color:var(--dim);font-size:15px}footer p+p{margin-top:10px}
   <p>Play or work on an external monitor, and the Deck’s own screen shows your games, batteries, volume, media, hardware and phone. Think Stream Deck, with the hardware you already have.</p></div>
   <div class="get"><pre><code id="cmd">curl -fsSL https://raw.githubusercontent.com/kraicl/deckpanel/main/install.sh | bash</code></pre>
     <button class="btn" id="copy" type="button">Copy</button>
-    <p>Paste it into Konsole in desktop mode. No root needed, and it survives SteamOS updates.</p></div>
+    <p><b>For the Steam Deck only</b>, in desktop mode with an external monitor. Paste the line into Konsole on the Deck. No root needed, and it survives SteamOS updates.</p></div>
   <div class="deck"><img class="photo" src="img/steamdeck.webp" width="1748" height="693" alt="">
     <div class="screen"><img src="img/page0.png" width="1280" height="800" alt="DeckPanel on the Steam Deck: clock, batteries, Discord, microphone, media and volume"></div></div>
   <button class="pause" id="pause" type="button" hidden>Pause</button>
@@ -161,7 +161,7 @@ footer{color:var(--dim);font-size:15px}footer p+p{margin-top:10px}
       <li>Attach an external monitor. The panel appears on the Deck’s screen.</li></ol>
     <p class="note">Without an external monitor the panel hides. It starts by itself in desktop mode, not in gaming mode.</p></div>
   <div class="r2"><h2 style="margin-bottom:18px">Good to know</h2>
-    <h3>Requirements</h3><p>Steam Deck with SteamOS 3 and KDE Plasma 6. Other Linux systems are untested.</p>
+    <h3>Requirements</h3><p>A Steam Deck with SteamOS 3 (KDE Plasma 6) and an external monitor. DeckPanel is not made for other handhelds, PCs or tablets. It is tested on the LCD model, not yet on the OLED.</p>
     <h3>Update</h3><p>When there is a new release, a download symbol appears at the top of the panel. Tap it to install. Your layout stays.</p>
     <h3>Remove</h3><pre><code>bash ~/.local/share/deckpanel/uninstall.sh</code></pre>
     <h3>Privacy</h3><p>Once a day the panel asks GitHub for a new release, which you can turn off. The weather tile sends the city you choose to Open-Meteo.com, the Steam profile tile downloads the frame of your avatar and an animated avatar from Steam, and album covers are downloaded if a player gives a web address for them. The panel sends nothing else to the internet.</p></div>
