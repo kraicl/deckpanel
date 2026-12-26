@@ -118,7 +118,8 @@ class WeatherTiles(unittest.TestCase):
         self.assertEqual([c[0] for c in CODES], sorted(c[0] for c in CODES))
         for _code, _name, day, night in CODES:
             for icon in (day, night):
-                self.assertIsNotNone(draw.load_icon(icon + "-symbolic", 48), icon)
+                # older icon themes have some of them only in colour, draw_mono() takes these then
+                self.assertIsNotNone(draw.load_icon([icon + "-symbolic", icon], 48), icon)
         self.assertEqual(describe(80, False), ("Showers", "weather-showers-night"))
         self.assertEqual(describe(None)[0], "")
 
