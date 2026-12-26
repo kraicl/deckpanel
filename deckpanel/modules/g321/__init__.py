@@ -80,6 +80,7 @@ class G321Source(Source):
 class G321Tile(Tile):
     type = "g321"
     name = "Headset"
+    group = "Sound"
     description = "Battery of the Logitech G321 LIGHTSPEED headset, read from its dongle. `headset` includes it"
     source = G321Source
     presets = []  # not offered in edit mode, the headset tile covers it

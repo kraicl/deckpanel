@@ -13,18 +13,18 @@ Every tile comes from a module: a folder with an `__init__.py`. DeckPanel finds 
 
 ```bash
 cd ~/.local/share/deckpanel      # or your clone
-python3 deckpanel.py new-module weather
-python3 deckpanel.py preview weather
+python3 deckpanel.py new-module rate
+python3 deckpanel.py preview rate
 ```
 
-The first command creates `~/.config/deckpanel/modules/weather/__init__.py`, a small working module to change. With `--repo` it goes to `deckpanel/modules` of your clone instead. The second one draws its tiles with the example data into `weather.png`; add `--live` for real data. Neither touches the running panel.
+The first command creates `~/.config/deckpanel/modules/rate/__init__.py`, a small working module to change. With `--repo` it goes to `deckpanel/modules` of your clone instead. The second one draws its tiles with the example data into `rate.png`; add `--live` for real data. Neither touches the running panel.
 
 To use the module, restart the panel and choose the tile with **+ Tile** in edit mode.
 
 ## Example
 
 ```python
-"""Weather: temperature of a city."""
+"""Exchange rate of a currency."""
 import json
 import urllib.parse
 import urllib.request
@@ -32,39 +32,41 @@ import urllib.request
 from deckpanel import Source, Tile, open_url, theme
 
 
-class WeatherData(Source):
+class Rates(Source):
     interval = 900  # every 15 minutes
 
     def __init__(self, app=None):
         super().__init__(app)
-        self.temp = {}  # city -> °C
+        self.euros = {}  # currency -> its value in euros
 
     def refresh(self):
-        for city in self.wanted("city"):
-            url = "https://weather.example/api?city=" + urllib.parse.quote(city)
+        for currency in self.wanted("currency"):
+            url = "https://rates.example/api?currency=" + urllib.parse.quote(currency)
             with urllib.request.urlopen(url, timeout=10) as r:
-                self.temp[city] = json.load(r)["temperature"]
+                self.euros[currency] = json.load(r)["euros"]
 
     def demo(self):
-        self.temp = {"Berlin": 21}
+        self.euros = {"USD": 0.92}
 
 
-class WeatherTile(Tile):
-    type = "weather"
-    name = "Weather"
-    description = "Temperature in a `city`; tap for the forecast"
-    source = WeatherData
-    options = {"city": "Berlin"}
+class RateTile(Tile):
+    type = "rate"
+    name = "Exchange rate"
+    description = "Value of a `currency` in euros, from rates.example; tap for the website"
+    source = Rates
+    options = {"currency": "USD"}
 
     def paint(self, cr, W, H):
-        self.header(cr, W, "weather-clear")
-        temp = self.data.temp.get(self.option("city"))
-        self.big_value(cr, W, H, "–" if temp is None else f"{temp} °C", self.option("city"),
-                       theme.BLUE if temp is not None and temp < 0 else theme.FG)
+        self.header(cr, W, "office-chart-line")
+        euros = self.data.euros.get(self.option("currency"))
+        self.big_value(cr, W, H, "–" if euros is None else f"{euros:.2f} €", self.option("currency"),
+                       theme.GREEN if euros is not None and euros > 1 else theme.FG)
 
     def on_tap(self, fx):
-        open_url("https://weather.example/")
+        open_url("https://rates.example/")
 ```
+
+A complete module of this kind is [weather](../deckpanel/modules/weather/__init__.py): it asks for the city on the panel, draws a forecast if there is room and copes with a lost connection.
 
 ## Tile
 
@@ -73,8 +75,9 @@ class WeatherTile(Tile):
 | `type` | Name in `config.json`: small letters, digits, `_`. Must be unique |
 | `name` | Title; the user can replace it with `"label"` |
 | `description` | One line for the table in the README, Markdown allowed |
+| `group` | Where edit mode offers the tile: `General` (default), `System`, `Sound`, `Phone` or `Shortcuts` |
 | `source` | A `Source` class, available as `self.data`. For several: `{"audio": AudioSource, "notes": Notes}` gives `self.audio` and `self.notes`; name the most important one first, without its data the tile shows “No data” |
-| `options` | Settings with their defaults, read with `self.option("city")` |
+| `options` | Settings with their defaults, read with `self.option("currency")` |
 | `presets` | Variants offered in edit mode, for example `[{"w": 2}]` |
 | `PRESS_WHOLE` | `False` if the tile has several buttons and shouldn't shrink as a whole when touched |
 
@@ -86,6 +89,7 @@ class WeatherTile(Tile):
 | `big_value(cr, W, H, value, sub, colour)` | A large value with a line below |
 | `battery_body(cr, W, H, percent, sub, colour)` | Ring with a percentage |
 | `redraw()` | Draw again now, for example after a tap |
+| `set_option(key, value)` | Change a setting and save it in `config.json`, for example after a tap. `self.app.show_keyboard(title, value, done)` asks for a short text and calls `done(text)` |
 
 `StatTile` (value with curve) and `SwitchTile` (big icon with on/off) are ready-made base classes; `deckpanel/modules/system` and `deckpanel/modules/desktop` show how to use them.
 
@@ -103,7 +107,7 @@ All tiles naming the same source share one object. It is only created and querie
 | `start()` | Called once at the beginning, for connections or threads that wait for events |
 | `changed()` | Redraw the tiles now. For sources that report by themselves |
 | `demo()` | Fill in invented values. Used for previews, tests and the pictures in the manual. No real names or numbers, please |
-| `wanted("city")` | All values the tiles have for one of their options |
+| `wanted("currency")` | All values the tiles have for one of their options |
 
 If `refresh()` or `paint()` fails, only the tile concerned says so; the panel goes on, prints the error once and asks a failed source again after 30 seconds at the latest. Start the panel with `python3 deckpanel.py --window` to see it.
 
@@ -120,7 +124,7 @@ Sources of other modules can be used, too: `from deckpanel.modules.audio import 
 ## Is it fast enough?
 
 ```bash
-python3 deckpanel.py benchmark weather
+python3 deckpanel.py benchmark rate
 ```
 
 measures your module with real data on your Deck, `benchmark` alone measures all of them:

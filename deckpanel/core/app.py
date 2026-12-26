@@ -8,11 +8,12 @@ import traceback
 
 from gi.repository import Gdk, Gio, GLib, Gtk
 
-from . import config, theme
+from . import config, haptic, theme
 from .config import arrange
 from .draw import symbol
-from .editor import Editor, Keyboard, Picker, PickerItem
+from .editor import Editor, Keyboard
 from .loader import load_modules, make_tile
+from .picker import Picker
 from .theme import PRESETS, apply_theme, resolve_theme, theme_css
 from .update import Updater
 from .util import DEMO, open_url
@@ -70,6 +71,7 @@ class DeckPanel:
             old.destroy()
         look = resolve_theme(self.cfg.get("theme"))
         apply_theme(look)
+        haptic.enabled = self.cfg.get("vibration", True)
         try:
             self.css.load_from_data(theme_css(look))
         except Exception as e:
@@ -174,6 +176,10 @@ class DeckPanel:
         self.cfg = cfg
         return True
 
+    def save_tiles(self):
+        """Write changed settings of the tiles shown to config.json."""
+        return self._save_pages(self.cfg.get("pages") or [{"name": "Panel", "tiles": self.cfg.get("tiles", [])}])
+
     def tab_at(self, view, x, y):
         """Index of the page tab at a position given relative to `view`."""
         for i, b in enumerate(self.tabs):
@@ -194,7 +200,8 @@ class DeckPanel:
         self.picker = box
         self.stack.add_named(box, "picker")
         box.show_all()
-        self.toolbar.hide()
+        if self.editor:
+            self.toolbar.hide()
         self.stack.set_visible_child_name("picker")
 
     def show_keyboard(self, title, value, on_done):
@@ -202,51 +209,16 @@ class DeckPanel:
         self._open_overlay(Keyboard(title, value, on_done, self.close_picker))
 
     def show_picker(self, groups):
-        """Let the user choose from [(title, [(tile config, action), ...]), ...]."""
-        gap = theme.THEME.get("gap", 14)
-        box = Picker(orientation=Gtk.Orientation.VERTICAL, spacing=gap, margin=gap)
-        head, lists = Gtk.Box(spacing=10), Gtk.Stack()
-        buttons = []
-
-        def show(i):
-            lists.set_visible_child_name(str(i))
-            for j, b in enumerate(buttons):
-                ctx = b.get_style_context()
-                (ctx.add_class if i == j else ctx.remove_class)("active")
-
-        def choose(action):
-            self.close_picker()
-            action()
-        for i, (title, entries) in enumerate(groups):
-            b = Gtk.Button(label=title, can_focus=False)
-            b.get_style_context().add_class("tab")
-            b.connect("clicked", lambda _b, i=i: show(i))
-            head.pack_start(b, False, False, 0)
-            buttons.append(b)
-            table = Gtk.Grid(column_spacing=gap, row_spacing=gap, column_homogeneous=True, valign=Gtk.Align.START)
-            table.attach(Gtk.Box(hexpand=True), 0, 0, 4, 1)  # always four columns
-            for n, (cfg, action) in enumerate(entries):
-                item = PickerItem(self, cfg, lambda action=action: choose(action))
-                box.tiles.append(item.tile)
-                table.attach(item, n % 4, n // 4, 1, 1)
-            scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
-            scroll.add(table)
-            lists.add_named(scroll, str(i))
-        cancel = Gtk.Button(label="Back", can_focus=False)
-        cancel.get_style_context().add_class("tab")
-        cancel.connect("clicked", lambda _b: self.close_picker())
-        head.pack_end(cancel, False, False, 0)
-        box.pack_start(head, False, False, 0)
-        box.pack_start(lists, True, True, 0)
-        self._open_overlay(box)
-        show(0)
+        """Let the user choose a tile, see Picker."""
+        self._open_overlay(Picker(self, groups))
         self.refresh()  # the previews may need data nobody asked for so far
 
     def close_picker(self):
         if self.picker:
             picker, self.picker = self.picker, None
-            self.stack.set_visible_child_name("edit")
-            self.toolbar.show()
+            self.stack.set_visible_child_name(self._current_view())
+            if self.editor:
+                self.toolbar.show()
             self.stack.remove(picker)
             GLib.idle_add(lambda: picker.destroy() and False)  # not while its button is still clicked
 
@@ -327,10 +299,9 @@ class DeckPanel:
                     t.freeze(a.width, a.height)
         self.page = idx
         self.close_notice()
-        if self.editor:
-            self.close_picker()
-            if changed:
-                self.editor.page_changed()
+        self.close_picker()
+        if self.editor and changed:
+            self.editor.page_changed()
         self.stack.set_visible_child_name(self._current_view())
         GLib.idle_add(self._scroll_to_tab)
         for i, b in enumerate(self.tabs):
@@ -598,7 +569,9 @@ class DeckPanel:
         self._refresh_pending = GLib.timeout_add(200, first)
 
     def redraw(self):
-        if self.editor:
+        if isinstance(self.picker, Picker):
+            self.picker.invalidate()
+        elif self.editor:
             self.editor.invalidate()
         elif 0 <= getattr(self, "page", -1) < len(self.page_tiles):
             for t in self.page_tiles[self.page]:

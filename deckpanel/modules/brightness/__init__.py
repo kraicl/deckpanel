@@ -46,6 +46,7 @@ class BrightnessTile(Tile):
 
     type = "brightness"
     name = "Brightness"
+    group = "System"
     description = ("Brightness of a display: `\"output\": \"eDP-1\"` is the Deck, `\"external\"` the first external "
                    "monitor that can be controlled")
     source = Brightness

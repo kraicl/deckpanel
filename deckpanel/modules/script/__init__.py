@@ -65,6 +65,7 @@ class Scripts(Source):
 class ScriptTile(Tile):
     type = "script"
     name = "Script"
+    group = "Shortcuts"
     description = ("Output of your own `script`, run every `interval` seconds, see [docs/modules.md]"
                    "(docs/modules.md#without-python-the-script-tile). `command` is started by a tap")
     source = Scripts

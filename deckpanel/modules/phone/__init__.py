@@ -19,6 +19,7 @@ class PhoneTile(Tile):
 
     type = "phone"
     name = "Phone"
+    group = "Phone"
     description = "Phone battery and reception; tap to make it ring (`match` = part of its name)"
     source = PhoneSource
     options = {"match": ""}
@@ -79,6 +80,7 @@ class NotificationsTile(Tile):
 
     type = "phone_notifications"
     name = "Notifications"
+    group = "Phone"
     description = "Phone notifications. Shows app and sender, the text only after a tap"
     source = PhoneSource
     options = {"match": ""}
@@ -211,6 +213,7 @@ class PhoneActionTile(Tile):
 class PhoneClipboardTile(PhoneActionTile):
     type = "phone_clipboard"
     name = "Clipboard to phone"
+    group = "Phone"
     description = "Send the clipboard to the phone"
     ICON = ["edit-paste", "klipper"]
 
@@ -223,6 +226,7 @@ class PhoneScreenshotTile(PhoneActionTile):
 
     type = "phone_screenshot"
     name = "Screenshot to phone"
+    group = "Phone"
     description = "Send a screenshot of the biggest monitor to the phone"
     ICON = "camera-photo"
     busy = False

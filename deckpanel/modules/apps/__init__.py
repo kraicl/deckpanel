@@ -122,6 +122,7 @@ class SteamGames(Source):
 class CommandTile(Tile):
     type = "command"
     name = "Command"
+    group = "Shortcuts"
     description = ('Any command: `{"type": "command", "label": "Steam", "icon": "steam", "command": "steam"}`. '
                    "`running` is a part of the process's command line for the green dot, `\"confirm\": true` asks "
                    "for a second tap")
@@ -183,6 +184,7 @@ class MultiTile(CommandTile):
 
     type = "multi"
     name = "Several actions"
+    group = "Shortcuts"
     description = "Several actions: `\"actions\": [{\"command\": \"…\"}, {\"dnd\": true}, {\"volume\": 60}]`"
     source = {"processes": Processes, "desktop": DesktopSource}
     options = {"actions": [], "confirm": False, "mono": False}

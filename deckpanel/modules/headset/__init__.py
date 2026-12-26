@@ -12,6 +12,7 @@ from deckpanel.modules.g321 import G321Source
 class HeadsetTile(UPowerTile):
     type = "headset"
     name = "Headset"
+    group = "Sound"
     description = ("Battery of the connected headset: Bluetooth, or the Logitech G321 with its dongle. "
                    "With several, the one that plays the sound")
     source = {"data": UPowerSource, "g321": G321Source, "audio": AudioSource}

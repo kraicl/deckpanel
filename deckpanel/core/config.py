@@ -116,6 +116,25 @@ def installed_apps():
     return tuple(sorted(x, key=lambda t: t["label"].lower()) for x in (apps, games))
 
 
+def app_of(tile, apps):
+    """The entry of installed_apps() that a tile starts without any arguments, or None."""
+    cmd = tile.get("command")
+    if tile.get("type", "command") != "command" or not cmd or not isinstance(cmd, (str, list)):
+        return None
+    try:
+        parts = cmd if isinstance(cmd, list) else shlex.split(cmd)
+    except ValueError:
+        return None
+    name = parts[2] if parts[:2] == ["flatpak", "run"] and len(parts) == 3 else \
+        os.path.basename(parts[0]) if len(parts) == 1 else None
+    for a in apps:
+        start = a["command"]
+        if start == cmd or name and (name == a.get("running")
+                                     or isinstance(start, list) and start[-1] == name + ".desktop"):
+            return a
+    return None
+
+
 def starter_config():
     """The default layout without tiles for programs that aren't installed."""
     ids = {a.get_id() for a in Gio.AppInfo.get_all()}

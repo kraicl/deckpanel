@@ -150,12 +150,12 @@ details>:not(summary){margin-bottom:20px;color:var(--dim)}
       <li>Tap a tile, then change its width and height at the bottom or remove it.</li>
       <li><b>Done</b> saves, <b>Cancel</b> discards everything.</li></ol>
       <p>The previous layout is kept as <code>config.json.bak</code>.</p></div></div>
-  <div class="split flip"><img class="shot" src="img/picker.png" width="1280" height="800" alt="Choosing a new tile, with the tabs Tiles, Apps and Games">
-    <div><h2>Add a tile</h2><p>Tap <b>+ Tile</b> in edit mode. You can choose from:</p><ul>
-      <li>the panel’s own tiles, including ones you just removed</li><li>installed apps</li><li>your Steam games</li></ul>
+  <div class="split flip"><img class="shot" src="img/picker.png" width="1280" height="800" alt="Choosing a new tile, sorted into groups such as System, Sound and Apps">
+    <div><h2>Add a tile</h2><p>Tap <b>+ Tile</b> in edit mode. The groups are at the top, swipe to see more. You can choose from:</p><ul>
+      <li>the panel’s own tiles, including ones you just removed; a check mark means that you already have it</li><li>installed apps</li><li>your Steam games</li></ul>
       <p>A page holds up to four rows.</p></div></div>
   <div class="split"><img class="shot" src="img/keyboard.png" width="1280" height="800" alt="On-screen keyboard for the name of a new page">
-    <div><h2>Add a page</h2><p>The <span class="key">+</span> at the top adds a page. Type its name right on the screen.</p><ul>
+    <div><h2>Add a page</h2><p>The <span class="key">+</span> at the top adds a page. Type its name right on the screen; every key lights up and the Deck ticks if Steam is running.</p><ul>
       <li>Rename: tap the open tab once more.</li>
       <li>Move or delete: the buttons are at the bottom while no tile is selected. Only empty pages can be deleted.</li></ul></div></div>
 </div></section>
@@ -189,7 +189,7 @@ details>:not(summary){margin-bottom:20px;color:var(--dim)}
     <details><summary>The phone says “not connected”</summary><p>Phone and Deck must be on the same network, and KDE Connect must be running on the phone.</p></details>
     <details><summary>My mouse or headset shows no battery</summary><p>Only devices that report their battery to the system can be shown. Some Bluetooth headsets don’t; then you only see their name. The Logitech G321 is read from its dongle.</p></details>
     <details><summary>The Claude tile is empty or outdated</summary><p>It needs a one-time setup, see the README. The values only arrive while Claude Code is running.</p></details>
-    <details><summary>I lost a tile</summary><p>Tap the pencil, then <b>+ Tile</b>. The default tiles are always listed there.</p></details>
+    <details><summary>I lost a tile</summary><p>Tap the pencil, then <b>+ Tile</b>. All tiles are always listed there, programs under <b>Apps</b>.</p></details>
     <details><summary>How do I update?</summary><p>When there is a new release, a download symbol appears at the top. Tap it to see what is new, then <b>Install</b>. The panel restarts and your layout stays. The panel looks for releases once a day; <code>"update_check": false</code> in <code>config.json</code> turns that off.</p></details>
     <details><summary>Start from scratch</summary><p>Quit the panel, delete <code>~/.config/deckpanel/config.json</code> and start it again. This removes your own layout.</p></details>
   </div>

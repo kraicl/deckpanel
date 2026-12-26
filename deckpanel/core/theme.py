@@ -149,8 +149,11 @@ window {{ background-color: {css_col(theme['bg'])}; {bg_img} }}
 .status {{ color: {css_col(theme['dim'])}; font-family: "{theme.get('font', 'Noto Sans')}"; font-size: 17px; }}
 .field {{ color: {css_col(theme['fg'])}; font-family: "{theme.get('font', 'Noto Sans')}"; font-size: 30px; font-weight: bold; }}
 .notes {{ color: {css_col(theme['fg'])}; font-family: "{theme.get('font', 'Noto Sans')}"; font-size: 22px; }}
+.key:active, .key.hit {{ background: {css_col(theme['accent'])}; border-color: {css_col(theme['accent'])}; }}
+.key:active label, .key.hit label {{ color: {on_accent(theme)}; }}
+.key.active:active, .key.active.hit {{ background: {css_col(theme['tile_pressed'])}; }}
+.key.active:active label, .key.active.hit label {{ color: {css_col(theme['fg'])}; }}
 .tab:disabled {{ opacity: 0.4; }}
-.picker-item {{ padding: 0; background: transparent; border: none; box-shadow: none; }}
 scrolledwindow, viewport {{ background: transparent; border: none; padding: 0; }}
 """.encode()
 

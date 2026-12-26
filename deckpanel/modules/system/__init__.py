@@ -129,6 +129,7 @@ class SystemStats(Source):
 class CpuTile(StatTile):
     type = "cpu"
     name = "CPU"
+    group = "System"
     description = "CPU load over time, with temperature"
     source = SystemStats
 
@@ -143,6 +144,7 @@ class CpuTile(StatTile):
 class GpuTile(StatTile):
     type = "gpu"
     name = "GPU / APU"
+    group = "System"
     description = "GPU load over time, with temperature and power"
     source = SystemStats
 
@@ -161,6 +163,7 @@ class GpuTile(StatTile):
 class RamTile(StatTile):
     type = "ram"
     name = "RAM"
+    group = "System"
     description = "Memory in use over time"
     source = SystemStats
 
@@ -179,6 +182,7 @@ class RamTile(StatTile):
 class FanTile(Tile):
     type = "fan"
     name = "Fan"
+    group = "System"
     description = "Fan speed as a ring (`max` = rpm for 100 %)"
     source = SystemStats
     options = {"max": 7300}
@@ -198,6 +202,7 @@ class FanTile(Tile):
 class NetTile(Tile):
     type = "net"
     name = "Network"
+    group = "System"
     description = "Download and upload over time"
     source = SystemStats
 
@@ -214,6 +219,7 @@ class NetTile(Tile):
 class DiskTile(Tile):
     type = "disk"
     name = "SSD"
+    group = "System"
     description = "Free space (`path`) and SSD temperature"
     source = SystemStats
     options = {"path": "/home"}

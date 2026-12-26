@@ -9,9 +9,10 @@ import sys
 import tempfile
 import time
 import unittest
+import urllib.error
 from unittest import mock
 
-from common import ROOT, Silence, app, paint, panel_with, wait_for
+from common import ROOT, Silence, app, paint, panel_with, read_config, wait_for
 from deckpanel import Source, Tile
 from deckpanel.core import draw
 from deckpanel.modules import apps, audio, brightness, media, system, timer
@@ -22,6 +23,7 @@ from deckpanel.modules.discord import DiscordNotes
 from deckpanel.modules.phone.call import show_call
 from deckpanel.modules.phone.kdeconnect import HtmlText
 from deckpanel.modules.script import Scripts, parse
+from deckpanel.modules.weather import CODES, Weather, describe
 from gi.repository import GdkPixbuf, Pango
 
 
@@ -47,6 +49,78 @@ class Headset(unittest.TestCase):
         t.g321.started = 0
         self.assertEqual(state([], None, [], "alsa"), (None, "not connected"))
         self.assertEqual(t._problems, set())
+
+
+class WeatherTiles(unittest.TestCase):
+    PLACE = {"results": [{"name": "Cologne", "latitude": 50.9, "longitude": 6.9}]}
+    REPORT = {"current": {"temperature_2m": -0.4, "weather_code": 71, "is_day": 0},
+              "daily": {"time": ["2026-01-01", "2026-01-02"], "weather_code": [71, 3],
+                        "temperature_2m_min": [-5, None], "temperature_2m_max": [1, 2]}}
+
+    def setUp(self):
+        self.tile = panel_with([{"type": "weather", "city": "Koln"}]).page_tiles[0][0]
+        self.src = Weather()
+        self.src.tiles, self.tile.data = [self.tile], self.src
+        self.shown = []
+        self.tile.big_value = lambda cr, W, H, value, sub="", colour=None: self.shown.append(sub)
+
+    def ask(self, *answers):
+        self.src._due.clear()
+        with mock.patch("deckpanel.modules.weather.fetch", side_effect=answers) as fetch:
+            self.src.refresh()
+            self.src.refresh()  # not due yet: must not ask again
+        self.shown.clear()
+        for size in ((305, 230), (624, 230), (305, 475)):
+            paint(self.tile, *size)
+        self.assertEqual(self.tile._problems, set())
+        return fetch.call_count
+
+    def test_weather_of_a_city(self):
+        self.assertEqual(self.ask(self.PLACE, self.REPORT), 2)
+        self.assertEqual(self.shown, [])
+        self.assertEqual(self.tile.degrees(-0.4), "0°")
+        self.tile.cfg["fahrenheit"] = True
+        self.assertEqual(self.tile.degrees(100), "212°")
+        # offline: the last values stay for a while
+        self.assertEqual(self.ask(urllib.error.URLError("offline")), 1)
+        self.assertEqual(self.shown, [])
+        self.src.reports["Koln"]["time"] -= 4 * 3600
+        self.ask(urllib.error.URLError("offline"))
+        self.assertEqual(self.shown, ["No connection"] * 3)
+
+    def test_problems_are_explained(self):
+        self.ask(urllib.error.URLError("offline"))
+        self.assertEqual(self.shown, ["No connection"] * 3)
+        self.ask({"generationtime_ms": 1})
+        self.assertEqual(self.shown, ["City not found, tap to change"] * 3)
+        self.tile.cfg["city"] = ""
+        self.assertEqual(self.ask(), 0)
+        self.assertEqual(self.shown, ["Tap to set the city"] * 3)
+
+    def test_city_is_chosen_on_the_panel(self):
+        panel = panel_with([{"type": "clock"}], [{"type": "weather"}])
+        panel.show_page(1)
+        tile = panel.page_tiles[1][0]
+        tile.on_tap(0.5)
+        self.assertEqual(panel._current_view(), "picker")
+        panel.show_page(0)  # another tab closes the keyboard
+        self.assertIsNone(panel.picker)
+        panel.show_page(1)
+        tile.on_tap(0.5)
+        panel.picker.value = "Bonn "
+        panel.picker._done()
+        self.assertIsNone(panel.picker)
+        self.assertEqual(panel.stack.get_visible_child_name(), "1")
+        self.assertEqual(tile.option("city"), "Bonn")
+        self.assertEqual(read_config()["pages"][1]["tiles"], [{"type": "weather", "city": "Bonn"}])
+
+    def test_every_code_has_a_picture(self):
+        self.assertEqual([c[0] for c in CODES], sorted(c[0] for c in CODES))
+        for _code, _name, day, night in CODES:
+            for icon in (day, night):
+                self.assertIsNotNone(draw.load_icon(icon + "-symbolic", 48), icon)
+        self.assertEqual(describe(80, False), ("Showers", "weather-showers-night"))
+        self.assertEqual(describe(None)[0], "")
 
 
 class Sources(unittest.TestCase):

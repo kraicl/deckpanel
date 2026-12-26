@@ -7,41 +7,14 @@ import time
 import cairo
 from gi.repository import Gdk, GLib, Gtk, Pango
 
-from . import config, theme
+from . import config, haptic, theme
 from .config import MAX_ROWS, arrange
 from .draw import rounded, text
-from .loader import make_tile, offered_tiles
+from .loader import TILE_TYPES, make_tile, offered_tiles
 from .theme import override_colours
 
 
-class PickerItem(Gtk.Button):
-    """Preview of a tile that can be added."""
-
-    def __init__(self, app, cfg, on_choose):
-        super().__init__(can_focus=False, relief=Gtk.ReliefStyle.NONE)
-        self.get_style_context().add_class("picker-item")
-        self.tile = make_tile(app, cfg)
-        area = Gtk.DrawingArea(height_request=150, hexpand=True)
-        area.connect("draw", self._draw)
-        self.add(area)
-        self.connect("clicked", lambda _b: on_choose())
-
-    def _draw(self, area, cr):
-        W, H = area.get_allocated_width(), area.get_allocated_height()
-        w, h = 305 * self.tile.cfg.get("w", 1), 230 * self.tile.cfg.get("h", 1)
-        k = min(W / w, H / h)
-        cr.translate((W - w * k) / 2, (H - h * k) / 2)
-        cr.scale(k, k)
-        with override_colours(self.tile.cfg):
-            self.tile._draw_tile(cr, w, h)
-
-
-class Picker(Gtk.Box):
-    """The choice of tiles; `tiles` are the ones shown as previews."""
-
-    def __init__(self, **props):
-        super().__init__(**props)
-        self.tiles = []
+GROUPS = ("General", "System", "Sound", "Phone", "Shortcuts")  # Tile.group; its own name makes another one
 
 
 class Keyboard(Gtk.Box):
@@ -71,24 +44,32 @@ class Keyboard(Gtk.Box):
         for row in self.ROWS:
             line = Gtk.Box(spacing=8, homogeneous=True)
             for c in row:
-                b = self._key(c, lambda c=c: self._type(c))
+                b = self._key(c, lambda c=c: self._type(c), True)
                 self.letters.append((b, c))
                 line.pack_start(b, True, True, 0)
             self.pack_start(line, True, True, 0)
         line = Gtk.Box(spacing=8, homogeneous=True)
-        self.shift_btn = self._key("Shift", self._toggle_shift)
-        for b in (self.shift_btn, self._key("Space", lambda: self._type(" ")),
-                  self._key("Delete", self._backspace), self._key("Clear", self._clear)):
+        self.shift_btn = self._key("Shift", self._toggle_shift, True)
+        for b in (self.shift_btn, self._key("Space", lambda: self._type(" "), True),
+                  self._key("Delete", self._backspace, True), self._key("Clear", self._clear, True)):
             line.pack_start(b, True, True, 0)
         self.pack_start(line, True, True, 0)
         self._update()
 
     @staticmethod
-    def _key(label, action):
+    def _key(label, action, at_once=False):
+        """`at_once`: acts when touched, not when released, which suits fast typing."""
         b = Gtk.Button(label=label, can_focus=False)
-        for name in ("tab", "tool"):
-            b.get_style_context().add_class(name)
-        b.connect("clicked", lambda _b: action())
+        style = b.get_style_context()
+        for name in ("tab", "tool", "key"):
+            style.add_class(name)
+
+        def feedback(_b):
+            haptic.tick()
+            style.add_class("hit")
+            GLib.timeout_add(150, lambda: style.remove_class("hit") and False)
+        b.connect("pressed", feedback)
+        b.connect("pressed" if at_once else "clicked", lambda _b: action())
         return b
 
     def _update(self):
@@ -398,17 +379,30 @@ class Editor:
         self.app.show_keyboard("Rename page", page.get("name", ""), rename)
 
     def pick_tile(self):
-        seen, own = set(), []
+        """Offer everything there is, once and sorted into groups."""
+        apps, games = config.installed_apps()
+        used = {self._kind(t) for p in self.pages for t in p["tiles"]}
+        used |= {self._kind(a) for a in (config.app_of(t, apps + games) for p in self.pages for t in p["tiles"]) if a}
+        groups, seen = {name: [] for name in GROUPS}, set()
         # the tiles of this panel come first, also those just removed
         for page in self.original + self.pages + config.starter_config()["pages"] + [{"tiles": offered_tiles()}]:
             for t in page["tiles"]:
-                key = json.dumps({k: v for k, v in t.items() if k not in ("w", "h")}, sort_keys=True)
-                if key not in seen:
-                    seen.add(key)
-                    own.append(t)
-        apps, games = config.installed_apps()
-        self.app.show_picker([(title, [(t, lambda t=t: self.add_tile(t)) for t in tiles]) for title, tiles in (
-            ("Tiles", own), ("Apps", apps), ("Games", games)) if tiles])
+                kind = self._kind(t)
+                if kind not in seen and not config.app_of(t, apps + games):
+                    seen.add(kind)
+                    groups.setdefault(getattr(TILE_TYPES.get(t.get("type")), "group", GROUPS[0]), []).append(t)
+        groups.update(Apps=apps, Games=games)
+        self.app.show_picker([(name, [(t, self._kind(t) in used, lambda t=t: self.add_tile(t)) for t in tiles])
+                              for name, tiles in groups.items() if tiles])
+
+    @staticmethod
+    def _kind(t):
+        """The same for tiles that show the same thing, whatever they are called and look like."""
+        cls = TILE_TYPES.get(t.get("type"))
+        if cls is None:
+            return json.dumps(t, sort_keys=True)
+        looks = ("running", "confirm", "mono")
+        return json.dumps([t["type"], {k: t.get(k, v) for k, v in cls.options.items() if k not in looks}], sort_keys=True)
 
     # -- drawing
     def shot(self, t, w, h):

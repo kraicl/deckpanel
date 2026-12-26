@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Edit mode, driven through the same calls as by touch."""
 import unittest
+from unittest import mock
 
+import cairo
 from common import Silence, app, config, panel_with, read_config, wait_for
 
 
@@ -143,8 +145,71 @@ class Edit(unittest.TestCase):
         self.assertIn("script", offered)
         self.assertEqual(offered.count("headset"), 1)
         self.assertNotIn("g321", offered)
+        self.assertEqual({k: offered.count(k) for k in offered if offered.count(k) > 1}, {"upower": 4, "brightness": 2})
         self.panel.close_picker()
         self.assertEqual(self.panel.stack.get_visible_child_name(), "edit")
+
+    def test_choice_lists_nothing_twice(self):
+        apps = [{"type": "command", "label": "Mozilla Firefox", "command": ["gtk-launch", "org.mozilla.firefox.desktop"],
+                 "running": "org.mozilla.firefox"}]
+        own = {"type": "command", "label": "Lamp", "command": "lamp on"}
+        with mock.patch.object(config, "installed_apps", lambda: (apps, [])):
+            e = self.start([{"type": "upower", "match": "mouse", "label": "Maus"}, own,
+                            {"type": "command", "label": "Web", "command": "flatpak run org.mozilla.firefox"},
+                            {"type": "command", "label": "Sperren", "command": "loginctl lock-session"}])
+            e.pick_tile()
+        p = self.panel.picker
+        items = [i for _g, page in p.pages for i in page]
+        self.assertEqual([t.label for t, _u, _a in items if t.cfg.get("match") == "mouse"], ["Maus"])
+        self.assertEqual({t.label for t, used, _a in items if used}, {"Maus", "Lamp", "Sperren", "Mozilla Firefox"})
+        for twice in ("Firefox", "Lock"):
+            self.assertNotIn(twice, [t.label for t, _u, _a in items])
+        self.assertEqual([b.get_label() for b in p.buttons],
+                         ["General", "System", "Sound", "Phone", "Shortcuts", "Apps"])
+
+    def test_choice_by_touch(self):
+        e = self.start([])
+        self.panel.show_picker([("A", [({"type": "cpu"}, False, lambda: e.add_tile({"type": "cpu"}))] * 13),
+                                ("B", [({"type": "ram"}, True, lambda: e.add_tile({"type": "ram"}))])])
+        p = self.panel.picker
+        self.assertTrue(wait_for(lambda: p.view.get_allocated_width() > 100))
+        W, H = p.view.get_allocated_width(), p.view.get_allocated_height()
+
+        def swipe(dx):
+            p.press(W / 2, 100)
+            p.motion(W / 2 + dx, 100)
+            p.draw(cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)))
+            p.release(W / 2 + dx, 100)
+        self.assertEqual([len(items) for _g, items in p.pages], [12, 1, 1])
+        swipe(400)  # nothing before the first page
+        self.assertEqual(p.page, 0)
+        for page in (1, 2, 2):
+            swipe(-400)
+            self.assertEqual((p.page, p.at), (page, page))
+        self.assertEqual(e.tiles, [])  # swiping chooses nothing
+        self.assertTrue(p.buttons[1].get_style_context().has_class("active"))
+        p.show_group(0)
+        p.press(W * 0.7, H - 10)
+        p.release(W * 0.7, H - 10)
+        self.assertEqual(p.page, 1)
+        p.show_group(1)
+        x, y, w, h = p.cell(0)
+        p.press(x + w / 2, y + h / 2)
+        p.release(x + w / 2, y + h / 2)
+        self.assertEqual(kinds(e.tiles), ["ram"])
+        self.assertIsNone(self.panel.picker)
+
+    def test_keys_light_up(self):
+        e = self.start([])
+        e.new_page()
+        keyboard = self.panel.picker
+        key = next(b for b, c in keyboard.letters if c == "m")
+        key.emit("pressed")
+        self.assertEqual(keyboard.value, "M")
+        self.assertTrue(key.get_style_context().has_class("hit"))
+        key.emit("released")
+        self.assertEqual(keyboard.value, "M")
+        self.assertTrue(wait_for(lambda: not key.get_style_context().has_class("hit")))
 
 
 if __name__ == "__main__":

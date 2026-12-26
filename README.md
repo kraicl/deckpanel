@@ -97,6 +97,7 @@ Everything is stored in `~/.config/deckpanel/config.json`. Save the file and the
 | `timer` | Countdown (`minutes`). Several timers need different labels | `minutes` `10` |
 | `upower` | Battery of a device. `match` is part of its model name, `BAT1` for the Deck, or simply `mouse`, `keyboard`, `gamepad`, `headset` | `match` |
 | `volume` | Left half quieter, right half louder (`step`) | `step` `5` |
+| `weather` | Weather in a `city`, with a forecast if the tile is wider or higher; tap to choose the city. `"fahrenheit": true` for °F. Data: [Open-Meteo.com](https://open-meteo.com/) | `city`, `fahrenheit` `false` |
 <!-- /tiles -->
 
 More tiles: put a module into `~/.config/deckpanel/modules/` or [write your own](docs/modules.md).
@@ -120,11 +121,11 @@ More tiles: put a module into `~/.config/deckpanel/modules/` or [write your own]
 | `background_image`, `background_dim`, `tile_alpha` | Background picture, how much it is darkened, opacity of the tiles |
 | `icon_theme` | For example `breeze-dark` or `breeze` |
 
-Single tiles also take `bg`, `fg`, `dim`, `accent`, `border`, `radius`, `alpha`, `icon`, `image` and `image_dim`; `command` and `multi` take `"mono": true` for a one-coloured icon. `"theme_button": false` at the top level hides the brush.
+Single tiles also take `bg`, `fg`, `dim`, `accent`, `border`, `radius`, `alpha`, `icon`, `image` and `image_dim`; `command` and `multi` take `"mono": true` for a one-coloured icon. `"theme_button": false` at the top level hides the brush, `"vibration": false` turns off the ticks of the on-screen keyboard.
 
 ## Privacy
 
-Once a day DeckPanel asks GitHub whether there is a new release; nothing is installed without your tap. `"update_check": false` at the top level of `config.json` turns that off. It sends no other data anywhere on its own. It reads notifications and phone data on the local system only. The one exception among the built-in tiles: if a player reports a cover as a web address, the picture is downloaded from there and kept in `~/.cache/deckpanel`.
+Once a day DeckPanel asks GitHub whether there is a new release; nothing is installed without your tap. `"update_check": false` at the top level of `config.json` turns that off. It sends no other data anywhere on its own. It reads notifications and phone data on the local system only. Two built-in tiles use the internet: the weather tile sends the city you typed in and its coordinates to [Open-Meteo.com](https://open-meteo.com/), and if a player reports a cover as a web address, the picture is downloaded from there and kept in `~/.cache/deckpanel`.
 
 ## Development
 

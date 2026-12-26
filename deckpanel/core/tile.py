@@ -19,6 +19,7 @@ class Tile(Gtk.DrawingArea):
     type = None  # name in config.json; without it the class is not offered as a tile
     name = ""  # title, the user can change it with "label"
     description = ""  # one line for the table in the README
+    group = "General"  # where edit mode offers it: General, System, Sound, Phone or Shortcuts
     source = None  # a Source class -> self.data, or {"audio": AudioSource, ...} -> self.audio, ...
     options = {}  # settings in config.json with their default values, read with self.option("...")
     presets = None  # variants offered in edit mode, e.g. [{"w": 2}]; None: just the plain tile
@@ -48,6 +49,12 @@ class Tile(Gtk.DrawingArea):
     def option(self, key):
         """Value from config.json or its default from `options`."""
         return self.cfg.get(key, self.options.get(key))
+
+    def set_option(self, key, value):
+        """Change a setting and save it in config.json, for example after a tap."""
+        self.cfg[key] = value
+        self.app.save_tiles()
+        self.app.refresh()
 
     def _failed(self, where, e):
         """A bug in a module must not stop the panel: log it once."""

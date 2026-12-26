@@ -57,6 +57,7 @@ class UPowerSource(Source):
 class UPowerTile(Tile):
     type = "upower"
     name = "Battery"
+    group = "System"
     description = ("Battery of a device. `match` is part of its model name, `BAT1` for the Deck, or simply `mouse`, "
                    "`keyboard`, `gamepad`, `headset`")
     source = UPowerSource

@@ -161,6 +161,7 @@ class ArtCache(Source):
 class MediaTile(Tile):
     type = "media"
     name = "Media"
+    group = "Sound"
     description = "Previous, play/pause, next, with cover and progress"
     source = {"media": MediaSource, "art": ArtCache}
     ICONS = 64

@@ -164,6 +164,7 @@ class AudioSource(Source):
 class MicTile(Tile):
     type = "mic"
     name = "Microphone"
+    group = "Sound"
     description = "Mute and unmute the microphone"
     source = AudioSource
 
@@ -181,6 +182,7 @@ class MicTile(Tile):
 class OutputTile(Tile):
     type = "output"
     name = "Output"
+    group = "Sound"
     description = "Switch to the next audio output"
     source = AudioSource
 
@@ -202,6 +204,7 @@ class VolumeTile(Tile):
 
     type = "volume"
     name = "Volume"
+    group = "Sound"
     description = "Left half quieter, right half louder (`step`)"
     source = AudioSource
     options = {"step": 5}
@@ -224,6 +227,7 @@ class MixerTile(Tile):
 
     type = "mixer"
     name = "App mixer"
+    group = "Sound"
     description = "Volume per app: left −, right +, middle mutes. Best with `\"w\": 2, \"h\": 2`"
     source = {"audio": AudioSource, "processes": Processes, "steam": SteamGames}
     options = {"step": 5}
