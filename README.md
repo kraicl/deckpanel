@@ -8,9 +8,9 @@ Think Stream Deck, but with the hardware you already have.
 ![Status page with clock, batteries, Discord, media and volume](docs/img/page0.png)
 
 - **Never gets in the way:** tapping a tile doesn't take the focus away from your game. Without an external monitor the panel hides, and it comes back when you plug one in.
-- **Shows what matters:** batteries of Deck, mouse and headset, CPU, GPU, RAM, fan, network, SSD, running Steam game with play time.
-- **Controls things:** volume (also per app), microphone, audio output, media, brightness, night light, do not disturb, timer, weather, apps and your own commands.
-- **Knows your Steam account** without a login: recently played games to start, downloads, your profile with its animated frame, a button to quit a game that hangs.
+- **Shows what matters:** batteries of Deck, mouse and headset, CPU, GPU, RAM, fan, network, SSD, weather, running Steam game with play time.
+- **Controls things:** volume (also per app), microphone, audio output, media, brightness, night light, do not disturb, timer, apps and your own commands.
+- **Knows your Steam games** without a login: start one you played recently, watch downloads, quit a game that hangs, see your profile with its animated frame.
 - **Knows your phone** through KDE Connect: battery, notifications, incoming calls, clipboard, screenshots.
 - **Extensible:** a new tile is one small Python class, or any script that prints a line.
 - **Set up by touch:** drag, resize, add and remove tiles and pages right on the panel. Six themes included.
@@ -131,7 +131,7 @@ Single tiles also take `bg`, `fg`, `dim`, `accent`, `border`, `radius`, `alpha`,
 
 ## Privacy
 
-Once a day DeckPanel asks GitHub whether there is a new release; nothing is installed without your tap. `"update_check": false` at the top level of `config.json` turns that off. It sends no other data anywhere on its own. It reads notifications and phone data on the local system only. Three built-in tiles use the internet: the weather tile sends the city you typed in and its coordinates to [Open-Meteo.com](https://open-meteo.com/), the profile tile downloads the frame of your avatar and an animated avatar from Steam's picture server, and if a player reports a cover as a web address, the picture is downloaded from there. Pictures are kept in `~/.cache/deckpanel`. The other Steam tiles only read what Steam stores on the Deck.
+Once a day DeckPanel asks GitHub whether there is a new release; nothing is installed without your tap. `"update_check": false` at the top level of `config.json` turns that off. Notifications and phone data are read on the local system only. Apart from that, three built-in tiles use the internet: the weather tile sends the city you typed in and its coordinates to [Open-Meteo.com](https://open-meteo.com/), the profile tile downloads the frame of your avatar and an animated avatar from Steam's picture server, and if a player reports a cover as a web address, the picture is downloaded from there. Pictures are kept in `~/.cache/deckpanel`. The other Steam tiles only read what Steam stores on the Deck.
 
 ## Development
 

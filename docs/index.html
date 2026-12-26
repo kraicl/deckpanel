@@ -85,7 +85,7 @@ footer{color:var(--dim);font-size:15px}footer p+p{margin-top:10px}
 <body>
 <header class="hero band"><div class="in">
   <div class="head"><p class="brand">DeckPanel</p><h1>Your Steam Deck is the touch panel</h1>
-  <p>Play or work on an external monitor, and the Deck’s own screen shows batteries, volume, media, hardware and your phone. Think Stream Deck, with the hardware you already have.</p></div>
+  <p>Play or work on an external monitor, and the Deck’s own screen shows your games, batteries, volume, media, hardware and phone. Think Stream Deck, with the hardware you already have.</p></div>
   <div class="get"><pre><code id="cmd">curl -fsSL https://raw.githubusercontent.com/kraicl/deckpanel/main/install.sh | bash</code></pre>
     <button class="btn" id="copy" type="button">Copy</button>
     <p>Paste it into Konsole in desktop mode. No root needed, and it survives SteamOS updates.</p></div>
@@ -104,8 +104,8 @@ footer{color:var(--dim);font-size:15px}footer p+p{margin-top:10px}
   <div class="split flip"><img class="shot" src="img/page2.png" loading="lazy" width="1280" height="800" alt="Extras page with timer, app mixer, do not disturb, night light and monitor brightness">
     <div><h2>Turn down the game, not the voice chat</h2><p>The app mixer has its own volume for every program. Next to it: timer, do not disturb, night light and the brightness of your monitor.</p></div></div>
   <div class="split"><img class="shot" src="img/steam.png" loading="lazy" width="1280" height="800" alt="Steam page with profile, running game, recently played games, downloads, status and friends">
-    <div><h2>Your Steam library at hand</h2><p>Start a recent game from its cover, watch a download, or quit a game that hangs. Your profile shows your avatar with its frame, animated if yours is.</p>
-      <p>It works without a login or an API key. New in version 0.3.0.</p></div></div>
+    <div><h2>Your last games, one tap away</h2><p>Start a recent game from its cover, watch a download, or quit a game that hangs. Your profile shows your avatar with its frame, animated if yours is.</p>
+      <p>No login needed. New in version 0.3.0.</p></div></div>
   <div class="split flip"><img class="shot" src="img/page3.png" loading="lazy" width="1280" height="800" alt="Phone page with battery, notifications, clipboard and screenshot">
     <div><h2>Leave the phone where it is</h2><p>Through KDE Connect you see its battery, notifications and incoming calls, and send it the clipboard or a screenshot. It all stays in your own network.</p></div></div>
   <div class="split"><img class="shot" src="img/weather.png" loading="lazy" width="620" height="227" alt="Weather tile with temperature and forecast">
@@ -147,7 +147,7 @@ footer{color:var(--dim);font-size:15px}footer p+p{margin-top:10px}
     <h3>Requirements</h3><p>Steam Deck with SteamOS 3 and KDE Plasma 6. Other Linux systems are untested.</p>
     <h3>Update</h3><p>When there is a new release, a download symbol appears at the top of the panel. Tap it to install. Your layout stays.</p>
     <h3>Remove</h3><pre><code>bash ~/.local/share/deckpanel/uninstall.sh</code></pre>
-    <h3>Privacy</h3><p>Once a day the panel asks GitHub for a new release, which you can turn off. The weather tile sends the city you choose to Open-Meteo.com, the profile tile fetches your avatar's frame from Steam's picture server, and album covers are downloaded if a player gives a web address for them. Nothing else goes to the internet.</p></div>
+    <h3>Privacy</h3><p>Once a day the panel asks GitHub for a new release, which you can turn off. The weather tile sends the city you choose to Open-Meteo.com, the Steam profile tile downloads the frame of your avatar and an animated avatar from Steam, and album covers are downloaded if a player gives a web address for them. The panel sends nothing else to the internet.</p></div>
 </div></section>
 
 <footer class="band"><div class="in">

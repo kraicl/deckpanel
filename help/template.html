@@ -127,7 +127,7 @@ details>:not(summary){margin-bottom:20px;color:var(--dim)}
 </div></header>
 
 <nav aria-label="Sections"><div>
-  {{home}}<a href="#controls">Controls</a><a href="#editing">Edit tiles</a><a href="#steam">Steam</a><a href="#weather">Weather</a><a href="#phone">Phone</a><a href="#themes">Themes</a><a href="#help">Troubleshooting</a>
+  {{home}}<a href="#controls">Controls</a><a href="#editing">Edit tiles</a><a href="#steam">Steam</a><a href="#weather">Weather</a><a href="#phone">Phone</a><a href="#help">Troubleshooting</a>
 </div></nav>
 
 <section class="band" id="controls"><div class="in">
@@ -137,7 +137,7 @@ details>:not(summary){margin-bottom:20px;color:var(--dim)}
     <div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14h48v36H8zM32 14v36M15 32h10M39 32h10M44 27v10"/></svg><section><h3>Sliders</h3><p>Tiles with − and + react to a tap anywhere on their left or right half.</p></section></div>
     <div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 14h34v24H6zM16 48h14M23 38v10M46 24h12v18H46zM49 48h6"/></svg><section><h3>Unplug the monitor</h3><p>Without an external monitor the panel disappears. Plug it back in and the panel returns.</p></section></div>
     <div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 52l4-14 26-26 10 10-26 26zM36 18l10 10"/></svg><section><h3>Pencil</h3><p>Opens edit mode for tiles and pages.</p></section></div>
-    <div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M54 8 28 36l-2 2M22 36c-8 0-8 8-14 18 12 2 22-2 22-10 0-5-4-8-8-8z"/></svg><section><h3>Brush</h3><p>Switches to the next theme and remembers it.</p></section></div>
+    <div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M54 8 28 36l-2 2M22 36c-8 0-8 8-14 18 12 2 22-2 22-10 0-5-4-8-8-8z"/></svg><section><h3>Brush</h3><p>Switches to the next of six themes and remembers it.</p></section></div>
     <div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 16l32 32M48 16 16 48"/></svg><section><h3>Quit</h3><p>Tap <span class="key">✕</span> twice. The panel starts again the next time you log in to desktop mode.</p></section></div>
   </div>
 </div></section>
@@ -147,7 +147,7 @@ details>:not(summary){margin-bottom:20px;color:var(--dim)}
     <div><h2>Arrange tiles</h2><ol>
       <li>Tap the pencil at the top right.</li>
       <li>Drag a tile, the others make room. To move it to another page, drag it onto that tab and hold it there briefly.</li>
-      <li>Tap a tile, then change its width and height at the bottom or remove it. With no tile selected, the version of DeckPanel is shown there.</li>
+      <li>Tap a tile, then change its width and height at the bottom or remove it.</li>
       <li><b>Done</b> saves, <b>Cancel</b> discards everything.</li></ol>
       <p>The previous layout is kept as <code>config.json.bak</code>.</p></div></div>
   <div class="split flip"><img class="shot" src="{{picker}}" width="1280" height="800" alt="Choosing a new tile, sorted into groups such as System, Sound and Apps">
@@ -155,15 +155,15 @@ details>:not(summary){margin-bottom:20px;color:var(--dim)}
       <li>the panel’s own tiles, including ones you just removed; a check mark means that you already have it</li><li>installed apps</li><li>your Steam games</li></ul>
       <p>A page holds up to four rows.</p></div></div>
   <div class="split"><img class="shot" src="{{keyboard}}" width="1280" height="800" alt="On-screen keyboard for the name of a new page">
-    <div><h2>Add a page</h2><p>The <span class="key">+</span> at the top adds a page. Type its name right on the screen; every key lights up and the Deck ticks if Steam is running.</p><ul>
+    <div><h2>Add a page</h2><p>The <span class="key">+</span> at the top adds a page. Type its name right on the screen.</p><ul>
       <li>Rename: tap the open tab once more.</li>
       <li>Move or delete: the buttons are at the bottom while no tile is selected. Only empty pages can be deleted.</li></ul></div></div>
 </div></section>
 
 <section class="band" id="steam"><div class="in">
   <div class="split flip"><img class="shot" src="{{steam}}" width="1280" height="800" alt="Steam page with profile, running game, recently played games, downloads, status and friends">
-    <div><h2>Steam tiles</h2><p>They are new in version 0.3.0 and not on the panel from the start: tap the pencil, then <b>+ Tile</b>, and choose the group <b>Steam</b>. A page of its own gives them the most room.</p>
-      <p>They need no login and no API key, because they read what Steam stores on the Deck.</p></div></div>
+    <div><h2>Steam tiles</h2><p>These are not on the panel from the start: tap the pencil, then <b>+ Tile</b>, and choose the group <b>Steam</b>. A page of its own gives them the most room.</p>
+      <p>They need no login: they read what Steam stores on the Deck.</p></div></div>
   <dl style="margin-top:44px">
     <div><dt>Recently played</dt><dd>Tap a cover to start the game. The running one has a green frame. While a game is running, starting another one takes a second tap. A wider or higher tile shows more games. Games added from outside Steam don’t appear.</dd></div>
     <div><dt>Running game</dt><dd>Play time of this session and in total. <b>Quit</b> takes two taps; what the game hasn’t saved is lost. If it doesn’t react, the button changes to <b>Force quit</b> after 8 seconds.</dd></div>
@@ -193,26 +193,14 @@ details>:not(summary){margin-bottom:20px;color:var(--dim)}
     <div><h2>Calls</h2><p>When the phone rings, the panel shows the caller in large type. Tap to hide it, otherwise it disappears after 40 seconds. You answer the call on the phone.</p></div></div>
 </div></section>
 
-<section class="band lift" id="themes"><div class="in">
-  <div class="head"><h2>Six themes</h2><p>The brush at the top right switches through them.</p></div>
-  <div class="themes">
-    <figure><img class="shot" src="{{theme-Midnight}}" width="800" height="500" alt="Midnight theme"><figcaption>Midnight</figcaption></figure>
-    <figure><img class="shot" src="{{theme-OLED}}" width="800" height="500" alt="OLED theme"><figcaption>OLED</figcaption></figure>
-    <figure><img class="shot" src="{{theme-Nord}}" width="800" height="500" alt="Nord theme"><figcaption>Nord</figcaption></figure>
-    <figure><img class="shot" src="{{theme-Cyberpunk}}" width="800" height="500" alt="Cyberpunk theme"><figcaption>Cyberpunk</figcaption></figure>
-    <figure><img class="shot" src="{{theme-Discord}}" width="800" height="500" alt="Discord theme"><figcaption>Discord</figcaption></figure>
-    <figure><img class="shot" src="{{theme-Light}}" width="800" height="500" alt="Light theme"><figcaption>Light</figcaption></figure>
-  </div>
-</div></section>
-
-<section class="band" id="help"><div class="in two">
+<section class="band lift" id="help"><div class="in two">
   <div><h2 style="margin-bottom:18px">Troubleshooting</h2>
     <details open><summary>I can’t see the panel</summary><p>Check first whether an external monitor is attached. Without one the panel stays hidden. If you quit it, start DeckPanel from the start menu.</p></details>
     <details><summary>The phone says “not connected”</summary><p>Phone and Deck must be on the same network, and KDE Connect must be running on the phone.</p></details>
     <details><summary>My mouse or headset shows no battery</summary><p>Only devices that report their battery to the system can be shown. Some Bluetooth headsets don’t; then you only see their name. The Logitech G321 is read from its dongle.</p></details>
     <details><summary>The Claude tile is empty or outdated</summary><p>It needs a one-time setup, see the README. The values only arrive while Claude Code is running.</p></details>
     <details><summary>I lost a tile</summary><p>Tap the pencil, then <b>+ Tile</b>. All tiles are always listed there, programs under <b>Apps</b>.</p></details>
-    <details><summary>How do I update?</summary><p>When there is a new release, a download symbol appears at the top. Tap it to see what is new, then <b>Install</b>. The panel restarts and your layout stays. The panel looks for releases once a day; <code>"update_check": false</code> in <code>config.json</code> turns that off.</p></details>
+    <details><summary>How do I update?</summary><p>When there is a new release, a download symbol appears at the top. Tap it to see what is new, then <b>Install</b>. The panel restarts and your layout stays. The panel looks for releases once a day; <code>"update_check": false</code> in <code>config.json</code> turns that off. Your version is shown at the bottom left in edit mode.</p></details>
     <details><summary>Start from scratch</summary><p>Quit the panel, delete <code>~/.config/deckpanel/config.json</code> and start it again. This removes your own layout.</p></details>
   </div>
   <div class="r2"><h2 style="margin-bottom:18px">For tinkerers</h2>
